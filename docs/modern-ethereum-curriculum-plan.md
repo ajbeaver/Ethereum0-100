@@ -1,6 +1,6 @@
 # Proposed curriculum extension: modern Ethereum and ecosystem literacy
 
-Status: proposal for review, not an implemented curriculum. Reviewed 2026-11-27. This extends the [Module 01 instructional audit](module01-instructional-audit.md); it does not replace its pilot or authorize a rewrite. Supporting documents: [current capability and source register](ethereum-status-register.md) and [post-foundation roadmap](post-foundation-roadmap.md).
+Historical planning record: this direction was subsequently approved. Modules 00–01 and entry-point integration are now implemented; see the [validation and coverage report](modules00-01-validation.md). The original proposal below is retained to explain scope and later-phase intentions. Reviewed 2026-11-27. This extends the [Module 01 instructional audit](module01-instructional-audit.md); it does not replace its pilot or authorize a rewrite. Supporting documents: [current capability and source register](ethereum-status-register.md) and [post-foundation roadmap](post-foundation-roadmap.md).
 
 ## Recommendation and scope
 

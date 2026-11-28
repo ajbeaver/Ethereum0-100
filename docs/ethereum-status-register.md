@@ -1,6 +1,8 @@
 # Ethereum capability and primary-source register
 
-Planning evidence checked 2026-11-27, America/Chicago. Status is for Ethereum mainnet unless another scope is stated. This is an instructor planning register, not a student exercise solution or a guarantee that another EVM chain has identical capabilities. See the [curriculum proposal](modern-ethereum-curriculum-plan.md).
+Curriculum evidence rechecked 2026-11-27, America/Chicago. Status is for Ethereum mainnet unless another scope is stated. This is an instructor source register, not a student exercise solution or a guarantee that another EVM chain has identical capabilities. See the [curriculum proposal](modern-ethereum-curriculum-plan.md).
+
+The implemented [Module 00](../module00-orientation/README.md) uses this dated baseline. Its [assigned source packet](../module00-orientation/sources.md) contains fixed EIP/config revisions, bounded discussion passages and access-failure guidance. The 7702/7732 headers and production/planned upgrade distinctions were reconfirmed during implementation; no live-mainnet probe was performed.
 
 ## Classification method
 

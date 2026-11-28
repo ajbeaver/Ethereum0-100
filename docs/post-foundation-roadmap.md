@@ -1,6 +1,6 @@
-# Proposed post-foundation learning roadmap
+# Post-foundation learning roadmap
 
-Status: separate progression for review, not additional requirements for Modules 01–10. Start after the local Lab Escrow capstone and targeted remediation. Use the [capability register](ethereum-status-register.md) for status checked 2026-11-27 and the [integration proposal](modern-ethereum-curriculum-plan.md) for Module 00. Topic selection below is a curricular recommendation; it is not a claim that every listed architecture is deployed or every learner is ready to contribute code immediately.
+This separate advanced study route is not an additional requirement for Modules 01–10. Its implementation is outside the current course phase. Start after the local Lab Escrow capstone and targeted remediation. Use the [capability register](ethereum-status-register.md) for status checked 2026-11-27 and the [integration proposal](modern-ethereum-curriculum-plan.md) for Module 00. Topic selection below is a curricular recommendation; it is not a claim that every listed architecture is deployed or every learner is ready to contribute code immediately.
 
 ## Common bridge before specialization
 

@@ -1,120 +1,60 @@
-# Module 01 — Final Assessment
+# Module 01 — Final assessment
 
-**Scope:** Lessons 1.1–1.3  
-**Total:** 100 points
+**Scope:** Lessons 1.1–1.3 and their independent exercises\
+**Total:** 100 points. Open textbook and your own evidence; no completed solution files are provided.
 
-Complete all three lessons first. Record predictions before running experiments. Keep written work in `assessment-answers.md` and put each assignment's code or evidence in its specified file or folder.
+Complete all three exercises first. Keep reasoning in `assessment-answers.md` beside this specification, with the practical artifacts named below. Record predictions before executing. Use disposable loopback Anvil; no Solidity or public funds are required. There is no word limit. State units, assumptions, endpoint, network, run and block context for observations. Preserve errors rather than inventing results.
 
-## Part A — Knowledge assessment (30 points)
+## A — Explain the mechanisms (30 points)
 
-Choose one answer per question. Each question is worth 3 points.
+Answer each question with a claim and a reason. Each is worth 3 points: 1 for the correct distinction and 2 for explaining the mechanism/evidence limit. A bare vocabulary answer earns at most 1 point.
 
-**1.** Which field records native ETH held by an account?
+1. How does a private key relate to a public key and an ordinary EOA address? Why doesn't querying balance reveal the private key? (§1.1.3)
+2. What do zero balance and empty code establish, and which key-ownership/history conclusions do they leave unsupported? (§1.1.4–6)
+3. Why are chain ID and block number observation metadata rather than values decoded from an address? (§1.1.6)
+4. Distinguish ETH value, gas limit, gas used, fee caps and actual execution fee. Which values let you compute the fee actually charged? (§1.2.1–3)
+5. What survives an included execution failure, and what is rolled back? Contrast rejection before inclusion. (§1.2.5)
+6. Why doesn't a missing receipt mean status 0 or prove that a retry is safe? (§1.2.5–6)
+7. What do a block number, block hash and parent hash each identify? (§1.3.1,3–4)
+8. What can agreement between a receipt hash and the current queried block hash establish? What does it not establish? (§1.3.3)
+9. How do execution clients, consensus clients and validators contribute differently? (§1.3.2; Module 00 architecture)
+10. Why are descendant depth and PoS finality different, and why can't Anvil's usual immediate blocks demonstrate mainnet finality? (§1.3.2,5)
 
-A. ABI  
-B. Balance  
-C. Selector  
-D. Signature  
+## B — Independent practical evidence (50 points)
 
-**2.** How long is an Ethereum address in bytes?
+### B1 — New account snapshot (10 points)
 
-A. 4  
-B. 8  
-C. 20  
-D. 32  
+Create `account-snapshot.md` on a fresh idle node for Alice and the fourth and fifth prefunded Anvil addresses (counting Alice as first). These latter two addresses were not required in Exercise 1.1. Record how you selected them, endpoint/chain ID, exact common height/hash, integer balances and code, plus commands/output. Explain supported conclusions and limits. Do not record private keys. Use §1.1.6's fixed-block method; an account's code/balance alone need not prove its role.
 
-**3.** Which operation can an observer perform without Alice’s key?
+Grading: 4 points for correct three-address snapshot with a common block, 3 for reproducible commands/context, 3 for defensible interpretation and absence of ownership/history overclaims.
 
-A. Sign as Alice  
-B. Export Alice’s key  
-C. Approve an Alice transaction  
-D. Query Alice’s balance  
+### B2 — Compare two transfer values (15 points)
 
-**4.** What determines a simple type-2 transfer’s actual execution fee?
+Start fresh. Create `fee-reconciliation.md` comparing 0.01 and 0.02 ETH transfers between distinct plain Anvil accounts. Keep the node quiet and neither party as fee recipient. For each transfer record fixed before/after balance states, sender nonce, transaction and receipt, including actual price and block identity. Verify both signed balance equations and explain why value doubling does not by itself double gas. Different actual prices must be handled using each receipt, not hidden by using a common estimate.
 
-A. Gas limit × value  
-B. Gas used × effective gas price  
-C. Nonce × base fee  
-D. Max fee cap × amount  
+Prerequisites: §1.2.2–4,7. No implementation is required.
 
-**5.** What remains true for a transaction included with status zero?
+Grading: 5 points for correctly scoped transaction/receipt/state evidence (partial credit per transfer), 6 for integer fee and both-party reconciliation (3 per transfer), 4 for value/work/price reasoning and stated assumptions.
 
-A. All writes persist  
-B. The recipient receives attached ETH  
-C. The sender pays execution fees  
-D. Its nonce can immediately be reused  
+### B3 — Three-block history and reset (25 points)
 
-**6.** What does the receipt status answer?
+Start another fresh quiet automining run. Create `history-audit.md` for three successive transfers with distinct small positive amounts you choose. State choices and predict block/nonce progression before sending. Capture each transaction hash, receipt and corresponding full block, verifying receipt/block identity, transaction membership and the two parent links between those three blocks.
 
-A. Whether a key is backed up  
-B. Whether a block is finalized  
-C. The sender’s balance before execution  
-D. Whether the included top-level execution succeeded  
+Restart only the local node. Before new sends, retain successful chain/height queries and raw receipt lookups for all three old hashes. Explain what a cached first-run record would misrepresent, why missing is not failed execution, and why this is not a production finality experiment. Do not require changed genesis hash as proof of reset.
 
-**7.** What uniquely identifies a particular block at a height?
+Prerequisites: §1.3.3–4,6–7 and Lesson 1.2 transfer method.
 
-A. Gas used  
-B. Block hash  
-C. Chain tip height  
-D. Base fee  
+Grading: 5 points for predictions and reproducible run context; 6 for three complete inclusion records (2 each); 4 for two justified parent links (2 each); 5 for isolated reset and captured missing evidence; 5 for correct interpretation and limits. If blocks are unexpectedly nonconsecutive, retain/correct the experiment as taught rather than claiming unobserved links.
 
-**8.** A matching block hash at a receipt’s height establishes what?
+## C — Applied design reasoning (20 points)
 
-A. The receipt was finalized  
-B. The RPC currently agrees about its inclusion block  
-C. The chain cannot reorganize  
-D. The transfer used 21,000 gas  
+1. A vault's public ETH balance equals 18 wei. Why is that insufficient to decide which depositor may withdraw which amount? Explain the difference between assets and recorded obligations without inventing a Solidity layout. (10 points: 4 for the balance/storage distinction, 4 for a concrete ownership ambiguity, 2 for identifying needed application evidence.) Prerequisites: §1.1.5,8.
+2. A payment request times out, later has a successful receipt, and the UI wants to trigger irreversible offchain delivery. Propose evidence-based labels and checks across those stages. Address duplicate requests, current canonical inclusion, settlement policy and what cannot be established by this local course lab. (10 points: 3 for uncertainty/nonce reasoning, 3 for receipt/application-result distinction, 4 for canonicality/finality policy and simulator limits.) Prerequisites: §1.2.5–6 and §1.3.2–6.
 
-**9.** Which component computes the state resulting from transactions?
+## Grading and remediation
 
-A. Wallet UI  
-B. Solidity editor  
-C. Execution client  
-D. Block explorer website  
+Sum A (30), B1 (10), B2 (15), B3 (25) and C (20). Award points for observable evidence and justified reasoning, not output volume. **90–100:** mastered; **75–89:** passed with targeted review; **below 75:** repeat the affected observations and revise. Keep the original predictions visible when correcting misunderstandings.
 
-**10.** Which statement describes Anvil’s usual immediate mining?
+Regardless of total, correct these before moving on: leaking a real signing secret, treating missing evidence as failure, replacing actual receipt price with a fee cap, or claiming Anvil proves mainnet finality. Do not submit real credentials as evidence. A failed command handled with correct diagnosis can earn interpretation credit, but cannot substitute for the required successful local practical observation.
 
-A. It proves mainnet finality  
-B. It is a convenience of the local simulator  
-C. It disables transaction execution  
-D. It requires public validators  
-
-## Part B — Independent practice (50 points)
-
-### Assignment 1 — State and accounts (10 points)
-
-Create `account-snapshot.md` for Alice and two accounts you did not use in the exercise. Include chain ID, exact block, code, balance, and how you selected each address. Identify which conclusions follow from the observations alone.
-
-### Assignment 2 — Transactions and gas (15 points)
-
-In `fee-reconciliation.md`, compare transfers of 0.01 and 0.02 ETH between plain Anvil accounts. Verify both equations with observed receipt values. Explain why doubling the value does not by itself double gas usage.
-
-### Assignment 3 — Blocks and finality (25 points)
-
-Create `history-audit.md` for a run of three consecutive transfers. Capture each receipt and block, verify the two parent links between those blocks, then capture a missing receipt from a known prior run after restart. Describe what a cached record from the first run would get wrong.
-
-## Part C — Design reasoning (20 points)
-
-Answer in your own words. Each question is worth 10 points.
-
-1. Why does a ledger need internal deposit records even when its ETH balance is public?
-2. What should an application show after submission and again after a receipt arrives? Explain why those states need separate labels.
-
-## Grading
-
-| Component | Points |
-|---|---:|
-| Knowledge assessment | 30 |
-| Assignment 1 | 10 |
-| Assignment 2 | 15 |
-| Assignment 3 | 25 |
-| Design reasoning | 20 |
-| **Total** | **100** |
-
-For each practical assignment, award 60% for satisfying the requirements, 30% for reproducible evidence, and 10% for clarity. For each design answer, award 6 points for a correct model and 4 for applying it to the scenario.
-
-**90–100:** Mastered  
-**75–89:** Passed, with targeted review  
-**Below 75:** Repeat the relevant lessons and reassess
-
-**Status:** Not submitted
+Proceed to [Module 02 — RPC and ABI](../module02-rpc-and-abi/README.md) when you can reproduce the practical evidence and explain its limits.

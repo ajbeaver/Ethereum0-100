@@ -1,7 +1,7 @@
 # Module 01 — Foundations
 
-**Course:** Ethereum 0–100, Edition 1  
-**Prerequisite:** [Local setup](../setup.md)
+**Course:** Ethereum 0–100, Edition 1\
+**Prerequisites:** [Module 00 — Orientation](../module00-orientation/README.md) and [Local setup](../setup.md)
 
 ## Purpose
 
@@ -11,7 +11,9 @@ Build a mental model of Ethereum as a replicated state machine. Observe accounts
 
 1. Explain what an Ethereum state transition changes.
 2. Trace an ETH transfer from request to receipt.
-3. Explain the difference between inclusion, canonicality, and finality.
+3. Explain the difference between inclusion, canonicality, depth and finality.
+4. Reconcile value and actual execution fees in integer wei, including failure reasoning.
+5. Preserve run/block evidence and reason safely about resets and uncertain retries.
 
 ## Chapters
 
@@ -32,6 +34,10 @@ Build a mental model of Ethereum as a replicated state machine. Observe accounts
 ## Lab Escrow connection
 
 Describe the chain state that holds Lab Escrow’s ETH and identify the transactions that can change it.
+
+Allow multiple study sessions. No cryptographic implementation, Solidity or deployment experience is assumed; the lessons teach the account, execution and consensus vocabulary required by their tasks. Each exercise names its instructional prerequisites.
+
+**Previous:** [Orientation](../module00-orientation/README.md)
 
 **Status:** Not started
 
