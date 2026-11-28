@@ -1,22 +1,21 @@
-# Lesson 3.1 — Contracts and deployment
+# Lesson 3.1 — From Solidity source to a deployed account
 
-**Course:** Ethereum 0–100, Edition 1  
-**Module:** [03 — Solidity Foundations](README.md)  
-**Estimated study time:** 30–50 minutes
+**Module:** [03 — Solidity Foundations](README.md)\
+**Prerequisites:** Modules 01–02, Foundry and a fresh loopback Anvil using the course setup. Set `RPC_URL` and `ALICE`. You can inspect code, send transactions and distinguish simulation from persistence; no previous Solidity syntax is assumed.
 
-## Learning objectives
+## Outcomes
 
-1. Compile, deploy, and call a minimal Solidity contract.
-2. Distinguish creation code from runtime code.
-3. Identify which constructor inputs determine initial state.
+Read a small contract as a program, create a reproducible project, distinguish source/ABI/creation/runtime/storage, deploy an initialized instance, and retain enough evidence to distinguish it from another deployment.
 
-## 3.1.1 — Source, bytecode, and address
+## 3.1.1 — Start with the artifacts, not a magic address
 
-A Solidity source file describes one or more contracts. Forge invokes the compiler and stores artifacts under `out/`, including an ABI for interactions and bytecode for execution. This lesson follows that source through initialization and deployment, distinguishing the artifacts as they become relevant.
+A Solidity source file describes contract types. The compiler checks types and produces artifacts: an ABI, creation bytecode, runtime bytecode and metadata. The ABI is a client description, not executable code. **Creation code** runs when a new contract is created; it initializes storage and returns the **runtime code** installed at the new account. Later calls execute that runtime against the instance's own storage.
 
-### Create the lesson project
+The deployment address is where the instance lives on a particular chain. It is neither the source file's identity nor the deployment transaction hash. Several instances can share runtime code while retaining independent state. Editing or recompiling a local source file does not replace already-deployed code.
 
-Foundry installation and local-node checks are covered in [local setup](../setup.md). Project layout and compiler configuration belong to this lesson. From the course root, create a separate project for the textbook example:
+## 3.1.2 — Create a clean demonstration project
+
+Keep the textbook demonstration separate from independent exercise projects. From the course root:
 
 ```bash
 cd module03-solidity-foundations/exercises/lesson01
@@ -32,13 +31,9 @@ evm_version = "cancun"
 TOML
 ```
 
-Run these commands in Bash/zsh, or Ubuntu in WSL on Windows. Paste the configuration block through the final `TOML` line. Start with a new `counter-demo` directory; if it already exists from an earlier attempt, inspect it or choose a different name rather than overwriting your work.
+If `counter-demo` exists, inspect it or choose a new name rather than overwriting work. The directory containing `foundry.toml` is the **project root**; run Forge there. `src` holds source, `test` will hold tests, `out` later holds compiler artifacts and `cache` holds generated build state. No library installation is needed for this example. Forge may download the pinned compiler on first use, which needs internet access.
 
-The **project root** is now `counter-demo/`, containing `foundry.toml`, `src/`, and `test/`. Forge reads this configuration when you run commands here. `solc` pins the Solidity compiler to 0.8.30; `evm_version` targets Cancun. Forge may download that compiler on the first build, so the first build needs internet access. Later builds can reuse the downloaded compiler. Module 05 introduces the Forge test library.
-
-Use a separate project directory for independent assignments, following the same layout and configuration. Keep this textbook demonstration separate from your exercise implementation.
-
-Write this textbook example in `src/Counter.sol`:
+Write the following complete demonstration in `src/Counter.sol`. It is an illustrative Counter, not the Meter implementation assigned in the exercise.
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -57,55 +52,66 @@ contract Counter {
 }
 ```
 
-Read the example before deploying it: distinguish the stored variable, its generated getter, the constructor, and the update method.
+## 3.1.3 — Read syntax and meaning together
 
-## 3.1.2 — Read the Solidity example as a program
+`//` starts a comment. SPDX names the source license; it does not certify security. `pragma solidity 0.8.30;` constrains the compiler version accepted by this source. Braces group the contract and function bodies; semicolons terminate declarations and statements. Solidity names are case sensitive.
 
-The SPDX line declares the source license. `pragma solidity 0.8.30` restricts the compiler accepted by this source; the project's configuration tells Forge which compiler to select. `contract Counter` defines a contract type. `uint256` is an unsigned 256-bit integer, so `value` cannot represent negative numbers.
+`contract Counter` defines a type. `uint256` is an unsigned integer from zero to `2^256 − 1`, not a decimal ETH amount. The state variable `value` is declared outside functions and persists in this address's storage. `public` generates a getter `value()`; it does not allow arbitrary external assignment. `constructor` runs once during creation. Its parameter is an initialization input, not an automatically persisted second variable.
 
-A state variable declared outside functions belongs to persistent contract storage. `public` asks the compiler to expose a getter named `value()`. It does not make the variable directly assignable by a caller. `external` makes `increment` callable through the contract's external interface. Its body changes storage, so a committed update requires a transaction.
+`function increment() external` exposes an ordinary method taking no arguments and returning no value. `+= 1` reads and updates persistent state. Solidity 0.8 ordinary arithmetic checks overflow; reaching the maximum and adding one reverts rather than wrapping. A committed update therefore needs successful transaction execution. A simulated call can execute the body but discard the change.
 
-The constructor accepts `initialValue` during creation and assigns it to the new instance's storage. That parameter is not a permanent second storage variable. This is why creation needs an argument while later increments do not.
+There is no signing private key assigned to Counter. A conventional contract account follows its runtime logic when invoked. The external account authorizes transactions reaching it; the code determines which operations are permitted. This Counter intentionally permits anyone to increment because it teaches persistence, not ownership policy.
 
-## 3.1.3 — Separate three artifacts of deployment
+## 3.1.4 — Three version choices that must not be confused
 
-**Source** is what the developer writes. **Creation code** runs to initialize a deployment. **Runtime code** is the program installed at the created address and used by later calls. `cast code` queries that installed runtime, not the source file or constructor execution history.
+The **compiler version** selects Solidity parsing, type checking and code generation. The **EVM target** tells the compiler which instruction semantics/features it may emit for. The **node hardfork configuration** selects the execution rules actually supported by the environment. They are related but independent. `solc = "0.8.30"` with `evm_version = "cancun"` does not make the node activate every production feature available after Cancun.
 
-Two deployments constructed with 7 and 12 can have the same runtime code while their getters return different values. Storage is specific to each address. Modifying a local source file afterward does not replace the code already deployed. Build and deploy again if you intend to test changed code, then use the newly returned address.
+The course deliberately targets a reproducible Cancun execution baseline while teaching modern production context separately. Compiling for a newer target than the destination supports can produce invalid-opcode failures. Changing optimization or metadata settings can change bytecode too. Record `forge --version`, `anvil --version`, compiler and target with evidence. Do not solve a compatibility problem by silently dropping the pins.
 
-In the deployment command below, `src/Counter.sol:Counter` names the file and contract type to deploy. `--constructor-args 7` supplies the initialization input. `--broadcast` requests an actual submission rather than only a deployment simulation, and `--unlocked` uses a local node account for authorization.
+## 3.1.5 — Build, deploy and interpret the outputs
 
-A deployed address alone is not sufficient evidence for repeating the lab: retain its chain context and receipt. The next read must use that exact address and endpoint. If the getter returns nothing, first check whether the selected chain actually has code at that address before debugging the arithmetic.
-
-## 3.1.4 — Deploy and inspect
-
-From the project root with Anvil running:
+From the project root, with Anvil running:
 
 ```bash
 forge build
+forge inspect src/Counter.sol:Counter abi
+forge inspect src/Counter.sol:Counter bytecode
+forge inspect src/Counter.sol:Counter deployedBytecode
 forge create --rpc-url "$RPC_URL" --from "$ALICE" --unlocked --broadcast \
   src/Counter.sol:Counter --constructor-args 7
 ```
 
-Set `COUNTER` to the deployed address printed by Forge. Then run:
+`forge build` invokes the configured compiler. A successful build means the source passed compilation, not that the logic meets an application requirement. `forge inspect` reads build artifacts. `bytecode` is creation code; `deployedBytecode` is the runtime template. An ABI listing includes constructor and function schemas, not state values from the chain.
+
+`src/Counter.sol:Counter` names file and contract type. `--constructor-args 7` initializes this deployment. `--from` and `--unlocked` use your disposable local account. `--broadcast` actually submits rather than leaving the create operation as a dry run. A typical successful output identifies a deployer, a deployed address and a transaction hash. Copy your actual address and hash:
 
 ```bash
+COUNTER='PASTE_DEPLOYED_ADDRESS'
+CREATION_TX='PASTE_DEPLOYMENT_TRANSACTION_HASH'
+cast chain-id --rpc-url "$RPC_URL"
+cast receipt --rpc-url "$RPC_URL" "$CREATION_TX"
 cast code --rpc-url "$RPC_URL" "$COUNTER"
 cast call --rpc-url "$RPC_URL" "$COUNTER" 'value()(uint256)'
 cast send --rpc-url "$RPC_URL" --from "$ALICE" --unlocked "$COUNTER" 'increment()'
 cast call --rpc-url "$RPC_URL" "$COUNTER" 'value()(uint256)'
 ```
 
-The getter reads 7 before the increment and 8 afterward. The deployed code bytes stay the same. Capture both the deployment transaction hash and address in your lab notes.
+Expect nonempty runtime code, a successful creation receipt with contract address, a getter result of 7, then a successful increment receipt and getter result 8. The bytes printed by `cast code` are runtime code, not the constructor or Solidity source. For this simple storage-initialized contract, two instances with different initial values can have matching runtime bytes. Later `immutable` values can be embedded in runtime code, so do not generalize that equality to every contract.
 
-## Self-review
+The getter's `'value()(uint256)'` syntax gives both the no-argument call and return decoding schema. The increment command has no return schema because a transaction returns execution evidence, not an ordinary Solidity return value to your terminal.
 
-Which parts of the example exist after the constructor finishes: runtime code, constructor parameter name, and stored value? Why can compiling a changed source file leave an old deployed Counter unchanged?
+## 3.1.6 — Record enough to repeat and distinguish
 
-## Practice
+Retain source revision, configuration, tool versions, constructor inputs, endpoint, chain ID, deployer, contract address, creation transaction and receipt block number/hash. Record a runtime-code observation or hash when comparing deployments. The address says where; creation evidence says how this instance appeared; source/build settings say what was intended to be created. A local reset can invalidate all saved chain evidence while retaining familiar addresses and chain ID.
 
-Work through the [exercise specification](exercises/lesson01/lesson01.md). Continue with the next chapter in the [module index](README.md) after reviewing your work.
+To reason about independent instances, imagine deploying initial values 7 and 12, then incrementing only the first. Their stored values become 8 and 12 even though they came from one artifact. The state belongs to each address. This is the mechanism your exercise changes, not a completed answer for its new Meter methods.
 
-## Further reading
+## Checks, failure diagnosis and ecosystem connection
 
-- [Solidity contracts](https://docs.soliditylang.org/en/latest/contracts.html)
+Explain which artifact initializes state and which executes later calls. Explain why public storage does not mean externally assignable storage. Predict what recompiling does to an existing address. Distinguish compiler version, EVM target and destination capability.
+
+For a compile error, read file/line and fix syntax before attempting deployment. For a missing `foundry.toml`, return to the project root. For a getter returning empty bytes, inspect chain identity and `cast code` before decoding. For a deploy command reporting simulation only, check `--broadcast`. For an included failure, inspect the actual receipt rather than assuming a command error describes inclusion.
+
+Wallets, explorers and deployment tools all depend on the relationship among verified source, ABI, code and network identity. A verified source page helps reproduce code but is not an audit of its application logic. Use the [Solidity 0.8.30 contract documentation](https://docs.soliditylang.org/en/v0.8.30/contracts.html) and [Foundry create reference](https://www.getfoundry.sh/reference/forge/create) for versioned semantics and installed syntax. Sources checked 2026-11-27.
+
+**Next:** [Exercise 3.1](exercises/lesson01/lesson01.md), then [Types and storage](lesson02-types-and-storage.md).

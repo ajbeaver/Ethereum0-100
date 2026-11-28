@@ -1,6 +1,6 @@
 # Module 04 — Contract Interfaces
 
-**Course:** Ethereum 0–100, Edition 1  
+**Course:** Ethereum 0–100, Edition 1\
 **Prerequisite:** [Solidity Foundations](../module03-solidity-foundations/README.md)
 
 ## Purpose
@@ -21,6 +21,10 @@ Connect contracts to users and observers. Learn what logs reveal, what payable c
 | 4.2 | [Payable calls](lesson02-payable-calls.md) | [Exercise](exercises/lesson02/lesson02.md) |
 | 4.3 | [State machines](lesson03-state-machines.md) | [Exercise](exercises/lesson03/lesson03.md) |
 
+## Study method and prerequisites
+
+Follow the lessons in order. Each assumes the earlier module but teaches its new Ethereum-specific mechanism before assigning independent work. Use the configuration and local-node starting state in each chapter. Keep textbook demo projects separate from your submissions; never overwrite an existing directory to follow a command. No arbitrary chapter/answer-length or study-time limit applies.
+
 ## Workflow
 
 1. Read the textbook chapter.
@@ -32,6 +36,8 @@ Connect contracts to users and observers. Learn what logs reveal, what payable c
 ## Lab Escrow connection
 
 Design a payable escrow interface and the events its indexer will consume.
+
+The [coverage and validation report](../docs/coverage-modules02-04.md) maps every exercise/assessment requirement to its teaching section and records the author-run disposable checks. Actual understanding still requires your independent implementation and explanation.
 
 **Status:** Not started
 

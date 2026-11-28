@@ -1,27 +1,27 @@
 # Exercise 3.3 — Callers and errors
 
-**Textbook:** [Callers and errors](../../lesson03-callers-and-errors.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Callers and errors](../../lesson03-callers-and-errors.md)
 
-## Part A — Predict
+## Readiness
 
-Predict `msg.sender` seen by a contract called by Bob directly and then by a relay contract that Bob calls. Predict what a nonpayable function does when called with positive value.
+Complete Lessons 3.1–3.3. Use a new project, fresh local node and distinct Alice/Bob. No factory or account-abstraction implementation required.
 
-## Part B — Investigate and build
+## A — Predict
 
-Build `src/GatedMeter.sol`. Set the operator through the constructor, allow only that operator to overwrite a reading, and revert with a custom error for other callers. On Anvil, demonstrate the authorized update and an unauthorized simulation. Show the reading after both.
+Trace `msg.sender` in Bob → target and Bob → relay → target. Predict the result of positive value to a nonpayable function, and distinguish the error from a requirement for positive value.
 
-## Part C — Design reasoning
+## B — Implement an operator-controlled meter
 
-Which authority would a contract accidentally grant if it set its operator to `msg.sender` during factory deployment? How would you test the desired behavior?
+Build `src/GatedMeter.sol` with constructor `(address initialOperator)`, nonzero immutable operator, `reading()` getter, and `overwrite(uint256 newReading)` allowed only to the operator. Reject other callers with a custom error carrying their address. Document the error signature. Demonstrate authorized committed progress and an unauthorized simulation, inspecting reading before/after each and retaining actual evidence.
 
-## Submission
+Also use the textbook ForwarderDemo in a separate demo project to observe how the authorized wallet's outer call can fail at the immediate-caller boundary. Do not copy it into GatedMeter as an authorization bypass. No deliberately mined failure is required.
 
-Keep predictions, commands, observed results, and design answers in `lesson03-answers.md`. Include any source files required in Part B.
+## C — Evaluate construction authority
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+A factory creates an operator-controlled instance using a constructor that assigns `msg.sender`. Identify the authority granted and describe how you would test explicit intended ownership across direct/factory creation. A written test plan is enough before Module 05's fixture workflow.
+
+## Submission and prerequisite check
+
+Keep your source/configuration in the independent project and predictions/transcript/design in `lesson03-answers.md`. §3.3.1–2 teaches context/check/error, §3.3.3 observation, §3.3.4 relay/factory reasoning and §3.3.5 failure stages. Module 05 will use the documented GatedMeter ABI for independent testing.
 
 **Status:** Not submitted

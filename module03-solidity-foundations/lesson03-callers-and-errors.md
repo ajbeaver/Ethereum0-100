@@ -1,68 +1,129 @@
-# Lesson 3.3 — Callers and errors
+# Lesson 3.3 — Enforce authority at the current call boundary
 
-**Course:** Ethereum 0–100, Edition 1  
-**Module:** [03 — Solidity Foundations](README.md)  
-**Estimated study time:** 30–50 minutes
+**Module:** [03 — Solidity Foundations](README.md)\
+**Prerequisites:** Lessons 3.1–3.2 and Module 02 simulation/ABI methods. Set distinct local Alice/Bob accounts. No authentication framework or factory knowledge is assumed.
 
-## Learning objectives
+## Outcomes
 
-1. Use msg.sender and msg.value to enforce function requirements.
-2. Describe when a revert rolls back writes.
-3. Create a readable public interface with custom errors.
+Trace `msg.sender` and `msg.value` through ordinary calls, encode an explicit operator policy, distinguish checks from diagnostic errors, and verify both allowed progress and rejected calls without assuming a terminal error proves a mined failure.
 
-## 3.3.1 — Inputs supplied by execution
+## 3.3.1 — The current call is the unit of context
 
-`msg.sender` is the immediate caller of the current call; `msg.value` is the wei attached to it. A Solidity function that accepts attached ETH must be payable. Trace a relay call to see why both values belong to the current call frame.
+An externally initiated transaction can invoke several contracts. Each ordinary external call creates a **call frame**, an execution context with its own caller, input and attached value. `msg.sender` identifies the immediate caller of that frame. `msg.value` is the wei attached to that frame, not all ETH the original wallet owns or all ETH held by the target.
 
-Store an authority deliberately. A constructor that sets an owner from `msg.sender` will assign ownership to a factory if a factory deploys it. An explicit constructor argument can make ownership predictable across deployment paths.
+For `Alice → Relay → Gate`, Gate sees Relay as `msg.sender`, while Relay sees Alice. `tx.origin` identifies the original transaction sender, but does not establish that this sender authorized every downstream action. Using it as a replacement for immediate-caller authorization can grant unintended authority through a malicious relay. Module 06 explores that attack.
 
-## 3.3.2 — Trace authority through a call chain
+A contract wallet is a legitimate code-bearing caller. Do not equate “has code” with “must be an attacker,” or assume every valid actor is a plain EOA. Define the supported role and verification boundary rather than classifying callers by a code-size heuristic. Production EOA delegation further weakens simplistic account classifications; the local fixture remains plain accounts plus conventional contracts.
 
-Consider `Alice -> Relay -> Meter`. In Meter's call frame, `msg.sender` is Relay. Alice initiated the transaction, but Relay is making the immediate call. Authorization based on the immediate caller can therefore allow a contract wallet or reject an unapproved intermediary deliberately. Do not assume every useful caller is an EOA.
+## 3.3.2 — A complete authorized demonstration
 
-`msg.value` belongs to that frame too. Relay can receive ETH without forwarding it to Meter, or forward a chosen amount. Being payable permits a function to receive value; it does not require positive value or establish who should receive credit. Those are separate checks in the function's contract.
-
-In the authorization fragment, `immutable` means the operator is selected during construction and cannot later be reassigned by ordinary Solidity code. `version` is mutable storage, changing only when the authorized path succeeds. Put the fragment inside a contract declaration to compile it; the lesson focuses on this interface boundary, not a complete deployable application.
-
-## 3.3.3 — An authorization boundary
+Create a separate `gate-demo` project with the standard Foundry configuration. Write `src/GateDemo.sol`:
 
 ```solidity
-error Unauthorized(address caller);
-address public immutable operator;
-uint256 public version;
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.30;
 
-constructor(address initialOperator) {
-    operator = initialOperator;
+contract GateDemo {
+    error InvalidOperator();
+    error Unauthorized(address caller);
+    error WrongPayment(uint256 supplied);
+
+    address public immutable operator;
+    uint256 public version;
+    uint256 public paid;
+
+    constructor(address initialOperator) {
+        if (initialOperator == address(0)) revert InvalidOperator();
+        operator = initialOperator;
+    }
+
+    function advance() external {
+        if (msg.sender != operator) revert Unauthorized(msg.sender);
+        version += 1;
+    }
+
+    function paidAdvance() external payable {
+        if (msg.sender != operator) revert Unauthorized(msg.sender);
+        if (msg.value != 5 wei) revert WrongPayment(msg.value);
+        version += 1;
+        paid += msg.value;
+    }
 }
 
-function advance() external {
-    if (msg.sender != operator) revert Unauthorized(msg.sender);
-    version += 1;
+interface IAdvancer {
+    function advance() external;
+}
+
+contract ForwarderDemo {
+    function forward(address target) external {
+        IAdvancer(target).advance();
+    }
 }
 ```
 
-The custom error’s selector and encoded arguments describe the failure. If the top-level call reverts, its writes and logs roll back. A successful `cast call` of `advance()` simulates the update but leaves the version unchanged. To observe actual persistence, send from the authorized account and read the getter after a successful receipt.
+`immutable` assigns an authority at construction and prevents later ordinary reassignment; its value can affect deployed runtime bytes. `address(0)` is the zero address and is rejected because an accidentally absent operator would break the intended workflow. `!=` means not equal. The predicate checks permission; `revert Unauthorized(msg.sender)` communicates rejection. Custom error arguments encode useful diagnostics but do not enforce anything by their names alone.
 
-A failing Cast send may be rejected during gas estimation. To distinguish that case from mined failure, look for an actual transaction hash and receipt. Use a failing simulation for early labs, then write explicit revert tests in Module 05.
+`payable` permits positive call value. It does not require positive value: `paidAdvance` separately requires exactly five wei. `paid` records this example's accepted payments, not each participant's claim; no withdrawal mechanism is provided. Never fund this teaching fixture on a public network.
 
-## 3.3.4 — A revert defines an execution boundary
+An **interface** declaration describes methods without implementing them. `IAdvancer(target)` treats an address as that interface for type-checked encoding; it does not verify that the target is honest or implements it. The forwarder makes an ordinary call, not a special signature delegation. It forwards no ETH here. The amount that a relay receives and the amount it forwards are separate choices.
 
-If `Unauthorized` is raised before the increment, the version is unchanged. Even if code made an earlier write in the same reverted call, that write would not survive the revert. This rollback is an EVM execution property; it is different from an ordinary Python exception, which does not undo prior mutations.
+## 3.3.3 — Deploy, simulate rejection and commit permitted progress
 
-The boundary matters with nested calls. A failed inner call rolls back that inner call's changes. If an outer caller catches the failure or uses a low-level call and continues, the whole transaction need not fail. Module 04 develops that case; for the direct calls here, inspect the top-level result and getter together.
+Build and deploy GateDemo using Lesson 3.1's method with Alice as constructor input:
 
-Custom errors give clients structured failure data: a selector identifies the signature and ABI words describe arguments such as the actual caller. They are not an access-control mechanism themselves. The comparison against `operator` enforces the rule; the error communicates its rejection.
+```bash
+forge build
+forge create --rpc-url "$RPC_URL" --from "$ALICE" --unlocked --broadcast \
+  src/GateDemo.sol:GateDemo --constructor-args "$ALICE"
+```
 
-A useful observation sequence is: read version, simulate the unauthorized call, confirm rejection, then read version again. Repeat an authorized operation using a transaction and a successful receipt before claiming persistent progress. That comparison reinforces the earlier distinction between simulation and committed execution without requiring deliberately mined failing transactions yet.
+Set `GATE` to the returned address. Then:
 
-## Self-review
+```bash
+cast call --rpc-url "$RPC_URL" "$GATE" 'operator()(address)'
+cast call --rpc-url "$RPC_URL" "$GATE" 'version()(uint256)'
+cast call --rpc-url "$RPC_URL" --from "$BOB" "$GATE" 'advance()'
+cast call --rpc-url "$RPC_URL" "$GATE" 'version()(uint256)'
+cast send --rpc-url "$RPC_URL" --from "$ALICE" --unlocked "$GATE" 'advance()'
+cast call --rpc-url "$RPC_URL" "$GATE" 'version()(uint256)'
+cast send --rpc-url "$RPC_URL" --from "$ALICE" --unlocked --value 5wei \
+  "$GATE" 'paidAdvance()'
+cast call --rpc-url "$RPC_URL" "$GATE" 'paid()(uint256)'
+```
 
-Which address does a contract observe when a relay calls it? Why do a custom error and an authorization check serve different responsibilities?
+Expect operator Alice, initial version 0, a simulation error for Bob, unchanged version 0, then a successful authorized transaction and version 1. The paid transaction advances version again and records 5 paid wei. Save the actual error bytes/message and decode against the known ABI rather than assuming every provider prints a name.
 
-## Practice
+Custom errors have a four-byte selector derived from their canonical signature followed by ABI arguments. For example `cast sig 'Unauthorized(address)'` identifies the expected selector. Error data is diagnostic content returned by a callee, not an authentication token. A malicious contract can imitate an error signature too.
 
-Work through the [exercise specification](exercises/lesson03/lesson03.md). Complete the [module assessment](assessment.md) once all three exercises are ready for review.
+## 3.3.4 — Prove the relay distinction
 
-## Further reading
+Deploy ForwarderDemo from the same file, setting `FORWARDER` to its address. Simulate Alice calling it:
 
-- [Solidity functions and errors](https://docs.soliditylang.org/en/latest/contracts.html#functions)
+```bash
+forge create --rpc-url "$RPC_URL" --from "$ALICE" --unlocked --broadcast \
+  src/GateDemo.sol:ForwarderDemo
+cast call --rpc-url "$RPC_URL" --from "$ALICE" \
+  "$FORWARDER" 'forward(address)' "$GATE"
+```
+
+The inner call to Gate rejects because the forwarder is the immediate caller, even though Alice initiated the outer call. The failure propagates through this ordinary typed call. This is not evidence that contract wallets cannot be operators: if the intended policy made the forwarder the operator, the same caller relationship would satisfy it. Authority is a configured relationship, not a privileged property of Alice's name.
+
+A constructor that assigns `operator = msg.sender` behaves differently if a **factory**, another contract creating instances, deploys it. The constructor then sees that factory as immediate creator. Passing an explicit operator argument avoids accidental factory ownership. A later test can compare direct deployment with factory deployment using the `new Contract(arguments)` creation syntax once testing/fixtures are introduced.
+
+## 3.3.5 — Rollback and failure stages
+
+When the top-level execution reverts, contract writes, internal ETH movements and logs from that reverted execution do not persist. Included failed execution still consumes a sender nonce and pays gas. A rejected simulation creates no mined receipt and consumes neither. A send may fail before broadcast during gas estimation, so a CLI error alone does not establish included failure.
+
+Even if code writes before a later failing check, reverting the call undoes those writes. This does not make write-before-check a good pattern: nested calls can observe intermediate state before the revert decision, as Modules 04–06 teach. Design checks before effects and understand external-call boundaries.
+
+An inner call's failure can be handled by an outer caller using low-level calls or explicit catching; it need not always revert the whole transaction. Here the ordinary typed forwarder call propagates failure. The next module demonstrates Boolean-returning low-level calls and rollback decisions before asking you to implement recipient fixtures.
+
+## Checks, troubleshooting and ecosystem connection
+
+Predict caller and value at each arrow of a relay path. Explain why `payable` and “exactly five wei” are distinct conditions. Explain what the error declaration contributes beyond the permission predicate. Propose evidence distinguishing a simulated rejection from an included status-0 transaction.
+
+If an authorized call fails, inspect `operator()`, the actual `--from`, the selected chain/address and attached value. If a getter seems unchanged after a successful simulation, that is expected. If a send fails during estimation, use simulation/error evidence and do not invent a receipt. If a relay unexpectedly succeeds, verify which instance/operator you deployed before assuming the caller rule changed.
+
+Use [Solidity function/error documentation](https://docs.soliditylang.org/en/v0.8.30/contracts.html#functions) and [execution-context globals](https://docs.soliditylang.org/en/v0.8.30/units-and-global-variables.html#block-and-transaction-properties). For a bounded lookup, read `msg.sender`, `msg.value`, error and call sections; no full language reference is required. Sources checked 2026-11-27.
+
+**Next:** [Exercise 3.3](exercises/lesson03/lesson03.md), [assessment](assessment.md), then [Contract Interfaces](../module04-contract-interfaces/README.md).

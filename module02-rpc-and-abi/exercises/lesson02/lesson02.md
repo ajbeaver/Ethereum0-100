@@ -1,27 +1,27 @@
 # Exercise 2.2 — Calls and simulation
 
-**Textbook:** [Calls and simulation](../../lesson02-calls-and-simulation.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Calls and simulation](../../lesson02-calls-and-simulation.md)
 
-## Part A — Predict
+## Readiness and starting state
 
-Predict the RPC return data and balance effects of simulating a transfer of one wei to Bob. Then predict what extra artifacts you can capture from an actual broadcast.
+Complete Lessons 2.1–2.2. Use a fresh quiet Anvil, distinct plain Alice/Bob accounts and explicit endpoint. No contract deployment, public funds or state overrides.
 
-## Part B — Investigate and build
+## A — Predict
 
-Record Bob’s balance, perform the textbook simulation, and verify the balance is unchanged. Send one wei from Alice with Cast, then compare the receipt and balance change. Save the transcript as `simulation.md`. Explain where the simulated return data and mined status differ.
+Predict return data, balance, nonce and block effects of simulating seven wei from Alice to Bob. Contrast the evidence available after broadcasting that intent. Preserve the prediction before running it.
 
-## Part C — Design reasoning
+## B — Compare simulation with broadcast
 
-How could an escrow release pass preflight and still fail on-chain even if the application sent exactly the same inputs?
+Create `simulation.md`. Capture starting height/hash, both balances and sender nonce. Construct a seven-wei `eth_call` with explicit from/to/value/data and inspect the result. Verify unchanged committed state. Estimate gas and decode the returned quantity without treating it as a receipt. Broadcast once, retain its hash/receipt and compare fixed after-state balances/nonce. Reconcile Alice's fee and Bob's received value using actual receipt fields.
 
-## Submission
+Explain empty byte success versus null receipt versus included status. Use your own values/outputs, not the textbook's two-wei observations.
 
-Keep predictions, commands, observed results, and design answers in `lesson02-answers.md`. Include any source files required in Part B.
+## C — Evaluate a preflight claim
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+An escrow release simulation passes, but its transaction later fails despite identical destination/calldata/value. Explain two possible state/context differences and the evidence needed to investigate. Do not assert a cause the scenario does not establish.
+
+## Submission and prerequisite check
+
+Save predictions/design in `lesson02-answers.md`, evidence in `simulation.md`, beside this specification. §2.2.1–2 teaches execution/discard and comparison commands, §2.2.3 context, §2.2.4 estimation/errors and §2.2.5 policy; Module 01 teaches actual fee reconciliation. No undocumented recipient fixture or Solidity source is needed.
 
 **Status:** Not submitted

@@ -1,27 +1,27 @@
 # Exercise 2.1 — JSON-RPC requests
 
-**Textbook:** [JSON-RPC requests](../../lesson01-json-rpc-requests.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [JSON-RPC requests](../../lesson01-json-rpc-requests.md)
 
-## Part A — Predict
+## Readiness and starting state
 
-Classify these three outcomes: connection refused, HTTP 200 with a JSON-RPC `error`, and HTTP 200 with `result: null` for a receipt.
+Complete Lesson 2.1 and Module 01. Use a fresh quiet loopback node, raw Curl, Alice's address, and Python integer conversion. No contract or signing key is required. Readiness: you can explain URL versus request ID versus chain ID versus block argument.
 
-## Part B — Investigate and build
+## A — Predict
 
-Create `rpc-transcript.md` with raw curl requests and responses for `eth_chainId`, `eth_blockNumber`, and `eth_getBalance` at that exact block. Use Alice’s address from setup. Decode each quantity with Python integers. Then call an invented method and record how its response differs.
+Classify connection refused, HTTP 200 with JSON-RPC error, and HTTP 200 with a null receipt result. Explain what each does and does not establish before making requests.
 
-## Part C — Design reasoning
+## B — Construct independent requests
 
-How should Lab Escrow handle an unavailable receipt differently from a receipt with status zero?
+Create `rpc-transcript.md` with raw Curl requests/responses for chain ID, head height, and Alice's balance at that exact height. Retain the returned quantity and use it as the explicit block argument; do not hard-code genesis unless that is the observed height. Obtain the corresponding block hash with `eth_getBlockByNumber` and retain endpoint/tool/run context. Decode chain ID, height and balance with integer arithmetic. Then invoke an invented method and compare its envelope with successful results.
 
-## Submission
+Construct the balance JSON yourself from the documented signature. Do not submit the textbook's placeholder strings as evidence. Explain whether Curl transport success alone establishes method success.
 
-Keep predictions, commands, observed results, and design answers in `lesson01-answers.md`. Include any source files required in Part B.
+## C — Apply the evidence boundary
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Describe different handling for an unavailable receipt and an included receipt with status zero. Include uncertainty, polling/reconciliation, and why no balance or execution result should be fabricated.
+
+## Submission and prerequisite check
+
+Save Part A/C reasoning in `lesson01-answers.md` beside the specification, with `rpc-transcript.md` for evidence. Include original predictions, exact commands/output, quantity calculations and discrepancies. All operations are taught in §2.1.1–5; §2.1.6 names authoritative schemas/provider limits. Installed help is the only additional syntax research required. A corrected error can be useful evidence, but does not replace the successful pinned read.
 
 **Status:** Not submitted
