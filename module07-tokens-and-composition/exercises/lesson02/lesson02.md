@@ -1,27 +1,23 @@
 # Exercise 7.2 — ERC-721 ownership and callbacks
 
-**Textbook:** [ERC-721 ownership and callbacks](../../lesson02-erc-721-ownership-and-callbacks.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [ERC-721 ownership and callbacks](../../lesson02-erc-721-ownership-and-callbacks.md)
 
-## Part A — Predict
+## A — Predict
 
-Alice approves Bob for token #17 only and transfers #17 to Carol. Can Bob use the old approval? What if Alice also approved Bob as her operator?
+Alice approves Bob for ID17 only and then transfers it to Carol. Can Bob reuse that old approval? Does Alice's separate operator approval automatically grant authority over Carol's newly owned token?
 
-## Part B — Investigate and build
+## B — Implement a bounded ownership fixture
 
-Build a local ownership fixture for IDs 17 and 18 with explicit token approvals. Prove token-specific approval does not authorize movement of the other token and clears on transfer. In `receiver-notes.md`, describe how you would extend the test to check a rejecting receiver.
+In a fresh local Forge project, build your own ownership ledger for IDs17 and18, with owner lookup, token-specific approval and caller-authorized transfer. Prove authority for one ID does not authorize the other, transfer clears token approval, and a rejected transfer preserves owner/count/approval. State which operator, interface-discovery, metadata and safe-receiver requirements your simplified fixture omits.
 
-## Part C — Design reasoning
+Then, in `receiver-notes.md`, specify a rejecting-receiver test using the pinned established implementation demonstrated in §7.2.3: call safe transfer, identify the hook/error, assert unchanged ownership and explain which application state must be consistent during the callback. You may implement this extra test, but the exercise only requires the test design; the assessment later implements receiver behavior.
 
-What callback can run when your contract uses a safe NFT transfer, and what state should already be consistent?
+## C — Reason about custody
 
-## Submission
+Why can the correct receiver selector coexist with malicious callback logic? Explain why token counts alone are insufficient for a custody claim.
 
-Keep predictions, commands, observed results, and design answers in `lesson02-answers.md`. Include any source files required in Part B.
+Prerequisites: 7.2 §1–2 for identity/authority and fixture state, §3 for complete hook/test demonstration, §4–5 for limits/diagnosis. Save predictions, implementation/test evidence and reasoning in `lesson02-answers.md`, with source/tests separate. No NFT purchase or public transaction is required.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Completion requires retained predictions, reproducible evidence, justified conclusions and an explanation of discrepancies. No completed student solution is supplied.
 
 **Status:** Not submitted

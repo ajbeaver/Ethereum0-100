@@ -1,56 +1,111 @@
-# Lesson 5.2 — Traces and revert data
+# Lesson 5.2 — Trace the failure to the frame that caused it
 
-**Course:** Ethereum 0–100, Edition 1  
-**Module:** [05 — Testing and Debugging](README.md)  
-**Estimated study time:** 30–50 minutes
+**Module:** [05 — Testing and debugging](README.md)
 
-## Learning objectives
+**Prerequisites:** [5.1](lesson01-unit-tests.md), ABI selectors from Module 02, and Module 04's external-call and rollback model. Reuse only the disposable testing-demo project, not an exercise submission.
 
-1. Read a call tree and identify the first relevant failure.
-2. Distinguish a custom error from a panic and string error.
-3. Turn a trace into a minimal regression test.
+## 5.2.1 — Errors travel through call frames
 
-## 5.2.1 — Follow the failure through nested calls
+A **call frame** is one invocation's execution context: target, caller, input, value, available gas and return/revert data. A contract calling another contract adds a nested frame. The inner frame can fail while the outer frame catches that failure, translates it, or propagates it. A final receipt's status answers whether overall execution succeeded; it does not identify every nested failure or explain why a contract chose its result.
 
-Run `forge test -vvvv --match-test testName` from a Forge project to see the calls for a focused test. Start at the top and note each callee, function, value, and outcome. The withdrawal example below distinguishes the original failure from the outer contract’s response.
+Solidity custom-error bytes begin with a four-byte selector followed by ABI-encoded arguments. `Error(string)` is the conventional string-error form. `Panic(uint256)` describes compiler-generated checked-runtime failures such as arithmetic underflow; panic code `0x11` identifies checked arithmetic overflow/underflow. Empty bytes mean no encoded explanation. None of these forms authenticate the callee: malicious code can fabricate familiar error bytes. Diagnose using the known code and call tree together.
 
-Follow both the failing frame and the outer frame that handles or propagates it. The failure path matters as much as the final bytes.
+A trace is evidence about execution in a specified test/state. It is not a source-code proof or a report that the operation was finalized on mainnet. Replay-based node traces also depend on the endpoint retaining the needed state and supporting that nonstandard/debug interface; our first investigation uses Forge locally.
 
-Imagine a withdrawal whose recipient rejects ETH. The call tree may show the vault invoking the receiver, the receiver reverting, the low-level call returning false to the vault, and the vault reverting with `PayoutFailed`. The outer error describes the vault's response. It does not mean the receiver itself raised that error.
+## 5.2.2 — Complete worked failure with translation
 
-A trace is useful because it retains nesting. Follow the caller/callee relationship and attached value into the first frame relevant to your hypothesis. An earlier irrelevant call in the same test is not automatically the cause. Likewise, a frame that bubbles error bytes unchanged may report the same selector without originating the failure.
+Add `src/DispatchDemo.sol`:
 
-Run the focused command with your real test name in place of `testName`. Keep the initial fixture and one triggering action small. A long integration trace can establish overall behavior but is harder to use as a minimal explanation of a single wrong guard.
-
-## 5.2.2 — Decode the first four bytes
-
-`Error(string)` starts with `0x08c379a0`. `Panic(uint256)` starts with `0x4e487b71`, with a code such as `0x11` for checked arithmetic overflow or underflow. Custom errors use selectors derived from their canonical signatures. A revert can return empty data.
-
-```bash
-cast sig 'Unauthorized(address)'
-cast sig 'PayoutFailed()'
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.30;
+contract RejectDemo {
+    error NoThanks();
+    receive() external payable { revert NoThanks(); }
+}
+contract DispatchDemo {
+    error DeliveryFailed();
+    uint256 public delivered;
+    function send(address payable recipient) external payable {
+        delivered += msg.value;
+        (bool ok,) = recipient.call{value: msg.value}("");
+        if (!ok) revert DeliveryFailed();
+    }
+}
 ```
 
-## 5.2.3 — Interpret error bytes with a schema
+The sender updates before interaction, but propagates failure as its own custom error. This contract demonstrates rollback; it is not a full withdrawal protocol. Its `delivered` update also rolls back when the outer call reverts.
 
-The first four bytes distinguish ordinary ABI error signatures. `Unauthorized(address)` adds one encoded address word, whereas a no-argument custom error can consist of just its selector. `Panic(uint256)` supplies a numerical reason; arithmetic code `0x11` is a clue to inspect checked arithmetic. It is not proof that a particular public input caused it.
+Add `test/DispatchDemo.t.sol`:
 
-String errors carry dynamic ABI data. Empty revert bytes contain no encoded reason to decode. A client should not manufacture one; use the trace and known code path to investigate. Return bytes are also controlled by callees, so error formatting is diagnostic evidence rather than an authentication mechanism.
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.30;
+import {Test} from "forge-std/Test.sol";
+import {DispatchDemo, RejectDemo} from "../src/DispatchDemo.sol";
+contract DispatchDemoTest is Test {
+    function testTranslatedFailureRollsBack() public {
+        DispatchDemo sender = new DispatchDemo();
+        RejectDemo recipient = new RejectDemo();
+        vm.deal(address(this), 1 ether);
+        vm.expectRevert(DispatchDemo.DeliveryFailed.selector);
+        sender.send{value: 13 wei}(payable(address(recipient)));
+        assertEq(sender.delivered(), 0);
+        assertEq(address(recipient).balance, 0);
+        assertEq(address(sender).balance, 0);
+    }
+    receive() external payable {}
+}
+```
 
-## 5.2.4 — Preserve the failure as a regression
+Run only this test with full successful-test traces:
 
-Write down the valid starting state, the exact actor and timestamp, the attempted call, and the incorrect observable result. Add a deterministic test expressing the correct expectation and establish that it fails on the faulty code. Then fix the smallest relevant cause and rerun that test and the surrounding suite.
+```bash
+forge test --match-test testTranslatedFailureRollsBack -vvvv
+cast sig 'DeliveryFailed()'
+cast sig 'NoThanks()'
+```
 
-For a wrong-time defect, include the exact boundary in the regression. For a wrong-caller defect, use distinct addresses and assert the relevant state is preserved. Capturing only a screenshot of a long trace loses the executable setup needed to reproduce the finding later.
+The first command should pass: expecting rejection is part of the desired behavior. The two Cast commands compute selectors without contacting a node. Compare them to the trace; neither is an inclusion or transaction identifier.
 
-## Self-review
+The relevant call-tree shape is:
 
-Why can the final error differ from the recipient's original error? Which parts of a trace must be retained to turn the observation into a reproducible test?
+```text
+DispatchDemoTest
+  DispatchDemo.send(recipient), value 13
+    RejectDemo.receive(), value 13
+      revert NoThanks()
+    revert DeliveryFailed()
+  assertions observe delivered=0, recipient=0, sender=0
+```
 
-## Practice
+Trace formatting and addresses vary. The decisive observations are that the recipient frame is reached, it fails, and the outer frame translates the failure. The external caller sees `DeliveryFailed`, not necessarily the recipient's bytes. Checking only the outer selector cannot tell whether delivery reached the recipient; the call tree can.
 
-Work through the [exercise specification](exercises/lesson02/lesson02.md). Continue with the next chapter in the [module index](README.md) after reviewing your work.
+## 5.2.3 — Debug from the first divergent expectation
 
-## Further reading
+Start with a concrete requirement and the smallest failing input. Ask which frame first violates it. In the example, a low-level `call` returns `ok=false`; it does not automatically throw. The sender then explicitly reverts. If the sender ignored `ok`, its state could commit despite failed delivery. If it bubbled the returned bytes, the outer user might see the recipient's `NoThanks` instead. These are different interface policies.
 
-- [Solidity error handling](https://docs.soliditylang.org/en/latest/control-structures.html#error-handling-assert-require-revert-and-exceptions)
+For a failing test, use `forge test --match-test NAME -vvvv` rather than scanning hundreds of traces. Record the contract source, tool/dependency revisions, test name, relevant arguments and the short path to the failing frame. Interpret `msg.sender` at each level rather than assigning the transaction's original sender to all frames. Exclude irrelevant setup noise when writing the annotated trace, but retain the original command/output separately.
+
+Do not fix a test by loosening its assertion until it turns green. First decide whether the implementation or the expectation violates the written requirement. A wrong-time path and a wrong-caller path should be separately arranged so the test reaches its intended guard. If a caller is unauthorized and the deadline also passed, observing rejection alone cannot establish which guard was exercised.
+
+## 5.2.4 — Failure recovery is an integration property
+
+For a credit withdrawal, an initial failed payout must preserve the owner's claim, and a later authorized payout to a willing recipient must still work. That requires more than proving one revert. The failure path should not leave a lock set or consume credit permanently. Build a fixture with known credit, a rejecting receiver and an ordinary recipient, then check each operation's expected state. Module 04 teaches that credit belongs to the caller while the payout destination may differ.
+
+Test doubles model one behavior deliberately. A rejecting receiver isolates payout failure; a reentering receiver isolates callback hazards. A happy-path EOA alone cannot expose either. A trace that reaches the wrong deployed address may instead reveal a bad fixture, stale variable or wrong project artifact. Resolve identity before diagnosing EVM behavior.
+
+## 5.2.5 — Troubleshooting, evidence limits and review
+
+If no inner frame appears, the call may have failed an earlier guard, or the test may have used the wrong recipient. If the expected selector differs, compare canonical error name/types, argument encoding and the actual outer translation. A panic is not an authorization error. Empty revert bytes are not evidence that nothing happened before rollback. A test can pass while the wrong path is exercised if its expectation is broad.
+
+Attach a minimal reproduction and annotated frame path when filing a local issue or preparing an upstream report. It helps maintainers distinguish an interface-policy disagreement from a runtime bug. The [Solidity error-handling reference](https://docs.soliditylang.org/en/v0.8.30/control-structures.html#error-handling-assert-require-revert-and-exceptions) explains failure forms; [Forge verbosity](https://getfoundry.sh/forge/tests/traces/) explains local trace displays. These are established development tools, not consensus finality signals.
+
+## Knowledge checks
+
+1. Which error does the outer caller observe when a callee's failure is translated? Which evidence locates the original frame? (§5.2.1–2)
+2. Why can a passing expected-revert test still fail to test authorization? (§5.2.3)
+3. What state should be checked after failed delivery and after a later successful withdrawal? (§5.2.4)
+4. Why is a selector a decoding clue rather than an authentication mechanism? (§5.2.1)
+
+Complete the [exercise](exercises/lesson02/lesson02.md), then [fuzzing and invariants](lesson03-fuzzing-and-invariants.md).

@@ -1,27 +1,23 @@
 # Exercise 5.2 — Traces and revert data
 
-**Textbook:** [Traces and revert data](../../lesson02-traces-and-revert-data.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Traces and revert data](../../lesson02-traces-and-revert-data.md)
 
-## Part A — Predict
+## A — Predict
 
-A recipient reverts and the paying contract then reverts with `PayoutFailed()`. Which error does the outer caller see? Where would you look for the recipient’s error?
+A recipient reverts and its caller replaces the returned failure with `PayoutFailed()`. Predict which error the outer caller observes and which trace frame identifies the earlier failure.
 
-## Part B — Investigate and build
+## B — Build an integration test
 
-In your LocalCredits project, add a test that deposits, attempts a withdrawal to RejectEther, and then withdraws successfully elsewhere. Assert the credit after each call. Save a short annotated call tree as `trace.md`.
+In a new project, copy your own LocalCredits exercise from 4.2, preserving the original. Its API is `deposit() payable`, `withdraw(address payable recipient)` and `credit(address)`. Add a rejecting recipient fixture and a test that funds one owner's credit, fails a withdrawal to that receiver, then succeeds to a different willing recipient. Assert owner credit, vault assets and recipient gain after each operation. Use a precise expected outer error; if your chosen implementation uses a different documented error, encode that signature rather than inventing an observation.
 
-## Part C — Design reasoning
+Save tests in `test/LocalCreditsTrace.t.sol` and an annotated relevant call tree in `trace.md`; retain the complete focused `forge test --match-test ... -vvvv` output separately. If LocalCredits is missing, recreate its stated interface from 4.2's requirements before testing. Its withdrawal consumes only the caller's entire credit, uses effects before interaction and propagates delivery failure.
 
-Why is the outer error useful to a user while the inner failure is useful to a developer?
+## C — Reason about failure isolation
 
-## Submission
+What evidence distinguishes a rejection before reaching the recipient from a recipient failure translated by the vault? Why is a successful later withdrawal necessary evidence beyond a single expected revert?
 
-Keep predictions, commands, observed results, and design answers in `lesson02-answers.md`. Include any source files required in Part B.
+Prerequisites: 5.2 §1–3 teaches frames/selection/error translation; §4 teaches failed-to-successful recovery; §5 and 5.1 supply diagnostics and fixture tools. Save Part A/C and source/version context in `lesson02-answers.md`. No public transaction is required.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Completion requires retained predictions, reproducible evidence, justified conclusions and an explanation of discrepancies. No completed student solution is supplied.
 
 **Status:** Not submitted

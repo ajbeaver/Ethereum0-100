@@ -1,6 +1,6 @@
 # Module 07 — Tokens and Composition
 
-**Course:** Ethereum 0–100, Edition 1  
+**Course:** Ethereum 0–100, Edition 1\
 **Prerequisite:** [Smart Contract Security](../module06-smart-contract-security/README.md)
 
 ## Purpose
@@ -11,7 +11,8 @@ Learn to read ERC interfaces and reason about authority across contracts. Compar
 
 1. Distinguish native ETH from a token’s internal ledger.
 2. Contrast token IDs with fungible balances.
-3. Identify trust boundaries at external addresses.
+3. Test receiver callbacks and return conventions using pinned established implementations.
+4. Distinguish interface guarantees from accounting, upgrade and oracle assumptions.
 
 ## Chapters
 
@@ -32,6 +33,12 @@ Learn to read ERC interfaces and reason about authority across contracts. Compar
 ## Lab Escrow connection
 
 Evaluate which design and accounting rules would change if Lab Escrow accepted tokens.
+
+## How to work independently
+
+Read each chapter and run its separate textbook demonstration before opening the independent exercise. Record predictions first, retain actual output and explain discrepancies. Keep exercise implementations separate from demonstration projects and preserve earlier coursework. There is no time or answer-length cap. The assessment retains the 100-point scheme and states the prerequisite for each task.
+
+The [coverage and validation report](../docs/coverage-modules05-07.md) maps every exercise/assessment requirement to taught sections and records the local checks. Demonstration source belongs in the textbook; no completed student submissions are supplied.
 
 **Status:** Not started
 

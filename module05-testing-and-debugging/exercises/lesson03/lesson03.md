@@ -1,27 +1,23 @@
 # Exercise 5.3 — Fuzzing and invariants
 
-**Textbook:** [Fuzzing and invariants](../../lesson03-fuzzing-and-invariants.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Fuzzing and invariants](../../lesson03-fuzzing-and-invariants.md)
 
-## Part A — Predict
+## A — Predict
 
-A test only checks contract balance after release. Can it detect that the wrong party was credited? Propose an additional property and identify the actors.
+A test checks only the vault's final balance after a user withdraws. Can it detect that another user's credit was changed? Name a per-user property and the model state needed to test it.
 
-## Part B — Investigate and build
+## B — Implement a meaningful property
 
-Add a fuzz test to LocalCredits that deposits two bounded positive amounts from distinct actors. Withdraw one actor’s full credit and assert their credit is zero, the other credit is unchanged, and the remaining balance covers it. Add deterministic tests at the chosen bounds. Save in `test/LocalCreditsFuzz.t.sol`.
+Use a separate copy of your own LocalCredits project with the API in Exercise 5.2. In `test/LocalCreditsFuzz.t.sol`, generate two bounded positive deposits by distinct actors, withdraw one actor's entire credit, and assert that actor's zero credit, the other's unchanged credit and enough vault assets to cover remaining obligations. State a justified finite bound, fund test actors, and include deterministic tests at both boundaries. Record fuzz runs and the chosen seed if reported.
 
-## Part C — Design reasoning
+Add a small handler-based invariant campaign for the same supported deposit/withdraw operations. Maintain independent expected credits for both users, check them and solvency after each action, restrict the targeted selectors and record successful/reverted action counts. Include at least one deterministic successful action for each user so a campaign doing no useful work is visible. Do not copy the StepCounter's model as if it accounted for ETH.
 
-How could a fuzz test pass without exercising any successful withdrawal? State how you would detect this.
+## C — Challenge your testing claim
 
-## Submission
+How could these tests pass without ever completing a successful withdrawal? Explain which targeting, bounds, model and coverage checks would reveal that defect. State the limits of your run/depth/input domain.
 
-Keep predictions, commands, observed results, and design answers in `lesson03-answers.md`. Include any source files required in Part B.
+Prerequisites: 5.3 §1–3 teaches fuzzing, bounds, handlers, targets and ghost models; §4 transfers the method to two-user credits; §5 teaches diagnosis and limits. Save predictions/reasoning/output in `lesson03-answers.md`. Keep source/tests in the separate exercise project, not the original coursework.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Completion requires retained predictions, reproducible evidence, justified conclusions and an explanation of discrepancies. No completed student solution is supplied.
 
 **Status:** Not submitted

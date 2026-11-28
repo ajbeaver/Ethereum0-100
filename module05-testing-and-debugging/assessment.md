@@ -1,120 +1,58 @@
-# Module 05 — Final Assessment
+# Module 05 — Final assessment
 
-**Scope:** Lessons 5.1–5.3  
-**Total:** 100 points
+**Scope:** Lessons 5.1–5.3 and their exercises. **Total:** 100 points.
 
-Complete all three lessons first. Record predictions before running experiments. Keep written work in `assessment-answers.md` and put each assignment's code or evidence in its specified file or folder.
+Use a new disposable local project for each independent assignment, preserving earlier coursework. Complete the lessons/exercises first. Keep predictions, reasoning, source/tool revisions and commands/results in `assessment-answers.md`; store source/tests in the named assignment folders. No public transactions, live exploits or upstream posts are required. There is no arbitrary answer-length limit.
 
-## Part A — Knowledge assessment (30 points)
+## A — Explain the mechanisms (30 points)
 
-Choose one answer per question. Each question is worth 3 points.
+Answer ten questions. Each earns 1 point for a correct distinction and 2 for a justified mechanism/evidence limit; a bare term earns at most 1. These are new explanations, not a request to paste the textbook.
 
-**1.** When is `setUp()` used in an ordinary Forge test suite?
+1. When does setUp run, and why must tests not depend on each other? Prerequisite: 5.1 §1–3.
+2. What can consume a one-call prank before the intended update? Prerequisite: 5.1 §3–4.
+3. Which checks distinguish precise rejection from an unrelated revert? Prerequisite: 5.1 §4.
+4. How do you produce a focused call trace, and what does it establish? Prerequisite: 5.2 §1–3.
+5. How do custom errors, Error(string), Panic(uint256) and empty bytes differ? Prerequisite: 5.2 §1.
+6. Why does a selector alone not establish the frame or trusted source of an error? Prerequisite: 5.2 §1–2.
+7. What does a fuzz counterexample provide, and how should it be retained? Prerequisite: 5.3 §1/5.
+8. How does a stateful invariant campaign differ from a one-input test? Prerequisite: 5.3 §1–3.
+9. Why must a handler model be independent and its targets explicit? Prerequisite: 5.3 §3–5.
+10. Why is balance >= liabilities more appropriate than equality when unsolicited ETH is possible? Prerequisite: 5.3 §4.
 
-A. Before each test  
-B. After each test  
-C. Once per compiler version  
-D. Once per chain ID  
+## B — Independent practice (50 points)
 
-**2.** Which cheatcode sets a test caller for one call?
+### B1 — Unit tests (10 points)
 
-A. `vm.deal`  
-B. `vm.prank`  
-C. `vm.warp`  
-D. `vm.roll`  
+In `assignment01/`, independently create a credit registry with one immutable operator, two named recipients and an operator-only `addCredit(recipient,amount)` method. Include explicit error data for unauthorized calls. Test a successful credit, exact unauthorized rejection with unchanged state, independent recipient records and isolated starting state. State any intentionally unsupported behavior. Prerequisites: 5.1 §1–5, mappings/authorization in Module 03.
 
-**3.** What should accompany a revert expectation for a rejected transition?
+### B2 — Trace interpretation (15 points)
 
-A. A production deployment  
-B. A changed ABI  
-C. An assertion that relevant state stayed intact  
-D. A larger gas limit  
+In `assignment02/`, use a separate copy of your TimedRecord exercise. Its API is open(payee,amount,deadline), release(id) before expiry, refund(id) at/after expiry, and lookup(id); the recorded payer alone may settle an Active record. Construction is taught in 4.3. Reproduce one wrong-caller and one wrong-time failure with separate focused tests, capturing exact errors and relevant before/after state. If your contract shares one error for both, first choose distinct documented custom errors, then verify their ABI encoding. Retain the shortest annotated call path establishing which guard ran. Prerequisites: 5.1 §3–4, 5.2 §1–5 and 4.3; no Module 06 material is required to complete it.
 
-**4.** Which command shows detailed traces for focused Forge tests?
+### B3 — Independent credit model (25 points)
 
-A. `cast sig`  
-B. `forge test -vvvv --match-test testName`  
-C. `cast chain-id`  
-D. `forge clean`  
+In `assignment03/`, independently build a two-user credit vault supporting payable deposit and caller-owned partial withdrawal to a chosen recipient. Reject zero/over-limit withdrawals; propagate failed delivery. This extends Module 04's full-withdrawal requirements using the rule in 5.3 §4. Write model-based fuzz tests and a targeted handler invariant campaign over deposits/withdrawals. Check both users' expected credits and solvency after actions; include deterministic zero, full, over-limit and rejecting-recipient cases. Record bounds, run/depth/selector configuration and action/revert counts. Prerequisites: 5.3 §1–5 and 5.2 failure recovery.
 
-**5.** Which error form can represent checked underflow?
+## C — Applied design reasoning (20 points)
 
-A. Receipt `null`  
-B. Event data  
-C. `Panic(uint256)`  
-D. Sender nonce  
+1. Why can a broad expected-revert assertion hide an authorization regression? Apply your explanation to a fixture with both invalid caller and invalid time.
+2. Which evidence would tell you whether a failed withdrawal reached its recipient, and why must a later valid withdrawal also be tested?
 
-**6.** What establishes the frame returning particular revert data?
+Each design answer is worth 10 points: 6 for an accurate model and 4 for applying it to the scenario, with explicit assumptions.
 
-A. Selector alone  
-B. The call tree  
-C. Compiler version alone  
-D. Block number alone  
-
-**7.** What does a fuzz counterexample give you?
-
-A. A deployment address  
-B. Concrete input that broke the property  
-C. A proof all other inputs pass  
-D. A new ERC standard  
-
-**8.** Which technique naturally explores order-dependent effects across several actions?
-
-A. ABI encoding  
-B. One getter assertion  
-C. Invariant testing with action sequences  
-D. Compiler formatting  
-
-**9.** Which liability remains after release but before withdrawal?
-
-A. No obligation  
-B. The credited amount  
-C. Both the same active principal and the same credit  
-D. The block base fee  
-
-**10.** Which solvency relationship admits unsolicited ETH?
-
-A. Balance equals zero  
-B. Balance must be less than liabilities  
-C. Balance >= liabilities  
-D. Balance must equal last deposit  
-
-## Part B — Independent practice (50 points)
-
-### Assignment 1 — Unit tests (10 points)
-
-In `assignment01/`, create a two-account credit registry with one operator and three tests. Cover a successful credit, a rejected credit from another actor, and independence of two recipients’ credit records.
-
-### Assignment 2 — Traces and revert data (15 points)
-
-In `assignment02/`, reproduce two distinct failures in your TimedRecord contract, one wrong caller and one wrong time. Save focused tests and compare the selectors and call contexts. If both paths currently share an error, give each a distinct error first.
-
-### Assignment 3 — Fuzzing and invariants (25 points)
-
-In `assignment03/`, test a two-user credit vault with a fuzzed sequence of deposits and partial withdrawals. Keep an expected amount per user in the test, check after each step, and include deterministic cases for zero, full, and over-limit withdrawal.
-
-## Part C — Design reasoning (20 points)
-
-Answer in your own words. Each question is worth 10 points.
-
-1. Why can an overly broad expected-revert assertion hide a regression in authorization?
-2. Which evidence would tell you whether a failed withdrawal reached the recipient at all?
-
-## Grading
+## Grading and remediation
 
 | Component | Points |
 |---|---:|
-| Knowledge assessment | 30 |
-| Assignment 1 | 10 |
-| Assignment 2 | 15 |
-| Assignment 3 | 25 |
-| Design reasoning | 20 |
-| **Total** | **100** |
+| Knowledge |30|
+| B1 |10|
+| B2 |15|
+| B3 |25|
+| Design reasoning |20|
+| Total |100|
 
-For each practical assignment, award 60% for satisfying the requirements, 30% for reproducible evidence, and 10% for clarity. For each design answer, award 6 points for a correct model and 4 for applying it to the scenario.
+For each practical assignment, retain the course's 60% requirements, 30% reproducible evidence, 10% clarity weighting. Requirements include the stated positive and negative cases and meaningful state assertions; evidence includes versions, starting state, actual commands/output and discrepancy interpretation. A claimed check without output does not earn evidence credit. Correctly diagnosing a failed run can earn reasoning credit but cannot replace the required successful behavior demonstration.
 
-**90–100:** Mastered  
-**75–89:** Passed, with targeted review  
-**Below 75:** Repeat the relevant lessons and reassess
+90–100: mastered. 75–89: passed with targeted revision. Below 75: revisit the named prerequisite and repeat the relevant task. Regardless of total, correct dangerous category errors such as treating any revert as authorization proof, zero useful fuzz actions as coverage, a library interface as honest accounting, or local tests as a production security audit. Do not submit real keys or publicly publish exploit details.
 
 **Status:** Not submitted
