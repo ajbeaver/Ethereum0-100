@@ -9,11 +9,11 @@ Complete the exercises first. Create `assessment-answers.md` beside this specifi
 
 A ticketing application reads a contract through a provider, obtains a wallet authorization, submits a transaction and later displays an indexer's “confirmed” row. The operator says the indexer proves both the user's authorization and finality.
 
-Explain the path from user intent to displayed result. Distinguish wallet/signer, provider, execution client, consensus client, validator and indexer responsibilities. Identify four boundaries and, for each, the input, controlling party, expected guarantee and evidence/limitation. Evaluate the operator's claim. Then explain which new boundaries appear if ticket payment moves to a rollup and a destination-chain claim is still outstanding.
+Explain the path from user intent to displayed result. Distinguish wallet/signer, provider, execution client, consensus client, validator and indexer responsibilities. Identify four boundaries and, for each, the input, controlling party, expected guarantee and evidence/limitation. Evaluate the operator's claim. Then explain which new boundaries appear if ticket payment moves to a rollup and a destination-chain claim is still outstanding. In the L1 path distinguish the pool, proposer, builder and optional relay: identify one valid-ordering risk and one infrastructure delivery assumption.
 
 Prerequisites: 0.1, especially §0.1.3–5.
 
-Grading: 8 points for correct roles and flow; 8 for four justified boundaries (2 each); 5 for evaluating what the indexed record can establish; 4 for the changed rollup/bridge path. Award partial credit for correct reasoning with a missing detail; no credit for merely listing names without relationships.
+Grading: 7 points for correct roles and flow; 6 for four justified boundaries (1.5 each); 4 for evaluating what the indexed record can establish; 4 for the changed rollup/bridge path; 4 for proposer/builder/relay distinctions and ordering/delivery assumptions. Award partial credit for correct reasoning with a missing detail; no credit for merely listing names without relationships.
 
 ## B — Historical engineering reasoning (20 points)
 

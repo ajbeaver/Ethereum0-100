@@ -14,6 +14,7 @@ Build a mental model of Ethereum as a replicated state machine. Observe accounts
 3. Explain the difference between inclusion, canonicality, depth and finality.
 4. Reconcile value and actual execution fees in integer wei, including failure reasoning.
 5. Preserve run/block evidence and reason safely about resets and uncertain retries.
+6. Explain block formation, compare controlled pending/manual mining and nonce-constrained order, and map a real mainnet beacon slot/proposer to execution evidence.
 
 ## Chapters
 

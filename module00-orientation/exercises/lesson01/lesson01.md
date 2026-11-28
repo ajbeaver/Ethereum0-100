@@ -17,6 +17,10 @@ Consult only the execution/consensus/validator responsibilities in the [assigned
 
 Now suppose the donation is sent on a rollup and funds are later bridged to L1. Add the sequencer, proof/dispute process, settlement contract, bridge and any upgrade authority as separate roles or assumptions. Identify what an early acknowledgement leaves unknown about settlement, availability and destination completion. This is an architectural analysis, not research into a specific rollup or a live transfer.
 
+## D — Explain inclusion and ordering
+
+Extend the donation map with transaction-pool admission, a locally built payload and an optional external builder/relay path. Identify protocol validation versus infrastructure choices. Explain whether arrival order at one provider guarantees execution order, what a relay failure can affect, and why the proposer cannot make an invalid balance transition valid. Use §0.1.7; no market-data investigation is required.
+
 ## Completion evidence
 
 Include your original predictions, map, source note and revised conclusions in `system-map.md`, saved beside this specification. No implementation file is requested. Check that you separated authorization, execution, consensus and display correctness rather than assigning all trust to “Ethereum.”

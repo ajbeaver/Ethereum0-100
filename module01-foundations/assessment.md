@@ -15,9 +15,9 @@ Answer each question with a claim and a reason. Each is worth 3 points: 1 for th
 4. Distinguish ETH value, gas limit, gas used, fee caps and actual execution fee. Which values let you compute the fee actually charged? (§1.2.1–3)
 5. What survives an included execution failure, and what is rolled back? Contrast rejection before inclusion. (§1.2.5)
 6. Why doesn't a missing receipt mean status 0 or prove that a retry is safe? (§1.2.5–6)
-7. What do a block number, block hash and parent hash each identify? (§1.3.1,3–4)
+7. Trace a signed request through the pool, candidate execution, payload and consensus proposal. Where do nonce constraints apply, and which block fields identify the result? (§1.3.1–4,8–9)
 8. What can agreement between a receipt hash and the current queried block hash establish? What does it not establish? (§1.3.3)
-9. How do execution clients, consensus clients and validators contribute differently? (§1.3.2; Module 00 architecture)
+9. How do execution clients, consensus clients, validators, proposers, builders and optional relays contribute differently? Which real-block identifiers require a consensus API? (§1.3.2,8,10; Module 00 architecture)
 10. Why are descendant depth and PoS finality different, and why can't Anvil's usual immediate blocks demonstrate mainnet finality? (§1.3.2,5)
 
 ## B — Independent practical evidence (50 points)
@@ -36,15 +36,15 @@ Prerequisites: §1.2.2–4,7. No implementation is required.
 
 Grading: 5 points for correctly scoped transaction/receipt/state evidence (partial credit per transfer), 6 for integer fee and both-party reconciliation (3 per transfer), 4 for value/work/price reasoning and stated assumptions.
 
-### B3 — Three-block history and reset (25 points)
+### B3 — Formation, history and production evidence (25 points)
 
-Start another fresh quiet automining run. Create `history-audit.md` for three successive transfers with distinct small positive amounts you choose. State choices and predict block/nonce progression before sending. Capture each transaction hash, receipt and corresponding full block, verifying receipt/block identity, transaction membership and the two parent links between those three blocks.
+Create `history-audit.md` with three separate investigations. Predict before each local run. All commands and interpretation methods are taught in §1.3.3–10 and Exercise 1.3; no production mutation or new contract is required.
 
-Restart only the local node. Before new sends, retain successful chain/height queries and raw receipt lookups for all three old hashes. Explain what a cached first-run record would misrepresent, why missing is not failed execution, and why this is not a production finality experiment. Do not require changed genesis hash as proof of reset.
+1. On a fresh quiet automining node make three transfers with distinct small positive amounts you choose. Verify all receipt/block identities and transaction membership, and the two parent links. Restart; before new sends retain successful chain/height queries and missing old-receipt lookups. Explain reset versus reorganization. (8 points: 4 for linked history evidence, 2 for reset evidence, 2 for interpretation.)
+2. On fresh manual nodes compare FIFO and fee-policy ordering for the same three requests with two sender nonces and unequal tips; select different amounts/tips from the exercise. Retain pending observations, explicit mining, indexes, header gas, and individual/cumulative receipt gas. Demonstrate a nonce gap and its resolution in another fresh run. Explain eligibility and why the simulator cannot model validators/relays/finality. (10 points: 3 for pending/mining evidence, 3 for justified order comparison, 2 for nonce gap, 2 for resource accounting and simulator limits.)
+3. Select a mainnet block through the bounded method in §1.3.10/Exercise 1.3 D, or clearly label recorded-source analysis if access fails. Map slot/proposer/beacon identity to execution number/hash, inspect ordered transactions and fee/resource fields, distinguish canonical/finalized provider reports from independent verification, and explain any unavailable receipts. (7 points: 2 for cross-interface identity, 2 for ordering/resources, 2 for evidence limits, 1 for dated source context.)
 
-Prerequisites: §1.3.3–4,6–7 and Lesson 1.2 transfer method.
-
-Grading: 5 points for predictions and reproducible run context; 6 for three complete inclusion records (2 each); 4 for two justified parent links (2 each); 5 for isolated reset and captured missing evidence; 5 for correct interpretation and limits. If blocks are unexpectedly nonconsecutive, retain/correct the experiment as taught rather than claiming unobserved links.
+No claim of “Final because many local blocks exist” is acceptable. If independent transactions yield the same final balances under two orders, explain why that is consistent with different ordering; do not claim all applications are order-independent.
 
 ## C — Applied design reasoning (20 points)
 

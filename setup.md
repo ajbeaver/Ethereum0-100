@@ -6,7 +6,7 @@ You need an internet connection for installation and the first compiler/library 
 
 **Course network:** local Anvil, chain ID 31337.
 
-**Solidity examples:** compiler 0.8.30, with a Cancun EVM target.
+**Solidity examples:** compiler 0.8.30, with a Cancun EVM target. Anvil is pinned to Cancun for repeatable core execution experiments; this is a compatibility baseline rather than the current mainnet feature set. Lesson 1.3 names manual-mining starting conditions separately.
 
 **Python:** 3.12 or newer for the later indexing labs.
 
@@ -113,7 +113,7 @@ If you already have the course, enter its existing folder instead of cloning ano
 Open **Terminal A** (Ubuntu on Windows) and run:
 
 ```bash
-anvil --host 127.0.0.1 --port 8545 --chain-id 31337
+anvil --host 127.0.0.1 --port 8545 --chain-id 31337 --hardfork cancun
 ```
 
 Leave it running. Anvil prints addresses and private keys for its prefunded development accounts. These are publicly known disposable accounts: use them only with this local node. Do not fund them on a public network.

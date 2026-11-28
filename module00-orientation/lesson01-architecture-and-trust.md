@@ -41,18 +41,13 @@ A **compiler** turns contract source into executable bytecode. A **development f
 
 Consider a fictional reservation service. Mira wants to inspect a contract's recorded reservation count, then submit a reservation. The following diagram shows responsibilities, not a promise that all requests use one network route.
 
-```mermaid
-flowchart LR
-    U[User intent] --> A[Application UI and SDK]
-    A -->|read request| R[RPC provider]
-    A -->|proposed transaction| W[Wallet and signer]
-    W -->|authorized transaction| R
-    R --> E[Execution client]
-    E <-->|Engine API| C[Consensus client]
-    C <-->|network history and votes| N[Peers and validators]
-    E -->|receipt and state answers| R
-    R --> A
-    E -->|chain evidence| I[Indexer and explorer]
+```text
+Read:   user → application/SDK → provider → execution client → state answer
+Change: user → wallet/signer → provider/pool → payload construction
+        → consensus proposal → peers validate → selected history
+        → receipt/state → indexer → application display
+Within a node: execution client ↔ authenticated Engine API ↔ consensus client
+Validators add proposal/attestation duties; indexers build derived views.
 ```
 
 For the **read**, the application asks an endpoint for a value at a selected chain state. No signature is necessary. Suppose it displays `12 at block 80`. That is a state observation, not proof that Mira owns anything or that the number is still 12 at the head. The provider may be stale or the application may be querying the wrong contract. A helpful display includes the network and observation context.
@@ -78,6 +73,26 @@ A wallet connection does not grant all possible spending rights, but a separate 
 When documentation uses “client,” ask whether it means application code, an execution client or a consensus client. When it says “confirmed,” ask what observation supports that label. If two pages appear inconsistent, first compare their network, version, date and purpose. A provider's marketing page and a protocol specification may be discussing different guarantees.
 
 For a source note, record title, URL, retrieval date, relevant heading, claim and limitation. For GitHub source, use the file view's History to locate a revision and a link containing a commit identifier. You can read without signing in; if a rendered view fails, try its Raw view. If access remains unavailable, use the chapter's explanation as your course baseline and explicitly record the missing external verification rather than inventing a quotation.
+
+## 0.1.7 — Who gets a transaction into a block?
+
+A transaction pool is not a globally synchronized queue. Execution clients receive, check, retain and propagate requests under local admission and replacement policies. A node may classify a transaction as ready or queued behind a missing nonce. Private submission channels can supply transactions to builders without exposing them in every public pool. Therefore, one endpoint's pending list is evidence about that endpoint, not a census of everything competing for inclusion.
+
+A **block proposer** is the validator selected for a slot, a scheduled consensus opportunity. A **builder** assembles an execution payload: an ordered transaction list and the execution results/metadata needed for a block. Building requires more than sorting hashes. Candidates must obey sender nonce, balance, gas and execution rules against a parent state. Validators and receiving nodes still check validity; an attractive bid cannot authorize an invalid state transition.
+
+The proposer can use a locally built payload or external builder infrastructure. In deployed external proposer-builder separation, software such as MEV-Boost obtains bids through **relays**, services that mediate builder/proposer interaction. In the typical blinded flow the proposer signs a commitment/header before receiving the complete payload; relay validation and timely payload delivery are additional trust and availability assumptions. This is an infrastructure practice, not a requirement that every Ethereum proposer use a particular company or relay. A signed beacon proposal contains consensus data and an execution payload. Peers check consensus conditions and execution validity, then chain-selection and finality rules determine its place in history. [MEV-Boost overview](https://docs.flashbots.net/flashbots-mev-boost/introduction)
+
+**Transaction ordering dependence** means valid orders can produce different application results. If two users each request the last ticket, only the one executed first may succeed. A transaction's arrival at your provider does not reserve its execution position. **MEV** concerns value available through inclusion, exclusion or ordering choices beyond ordinary block rewards. Some strategies exploit timing around other transactions; others perform useful arbitrage but still create competition for ordering. **Censorship resistance** concerns whether valid requests can get included despite parties seeking to exclude them. Neither a high tip nor a relay brand is a complete inclusion guarantee. [MEV background](https://ethereum.org/developers/docs/mev/)
+
+For a worked analysis, two ticket transactions are both correctly signed and individually affordable against the same initial state. A builder executes Noor's request first, leaving no ticket for Lee. Lee's attempt can be included and revert while consuming gas. Consensus can accept that valid block: consensus did not promise Lee first-come-first-served service. If your application needs fairness or a maximum acceptable price, it must express relevant conditions in its rules, not assume a fair public queue. Later security lessons examine ordering threats without requiring advanced auction theory.
+
+The Merge replaced proof-of-work block production with proof-of-stake proposal duties while retaining execution history. External builders/relays address specialized construction markets; they are not a return to mining. Proposed **enshrined PBS** would encode additional separation in protocol rules. As of the dated course sources it is planned work; external MEV-Boost practice and proposed EIP-7732 are not the same deployed mechanism. See [Lesson 0.3](lesson03-specifications-and-roadmap.md) for status evidence.
+
+A useful boundary map now includes pool admission, candidate ordering, relay delivery and proposal validation. Ask which party can delay inclusion, which can change an unsigned candidate order, and which signed commitments constrain changes. Anvil can demonstrate pools and controlled order, but cannot reproduce distributed proposer duties, real relay auctions or mainnet finality. [Lesson 1.3](../module01-foundations/lesson03-blocks-and-finality.md) develops that distinction through local and public read-only investigations.
+
+### Check before the exercise
+
+Explain why a proposer, builder and relay are different roles, and why a valid included transaction can fail an application condition. Does a missing public-pool entry establish censorship? What additional evidence would you seek?
 
 ## Knowledge checks
 

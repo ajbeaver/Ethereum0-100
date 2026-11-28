@@ -10,7 +10,7 @@ Build a connected picture of Ethereum before using development commands. You wil
 By completion you should be able to:
 
 1. Distinguish execution, validation, consensus and application correctness.
-2. Map ecosystem components and identify the authority or service assumption at each interface.
+2. Map ecosystem components, including pools/proposers/builders/relays, and identify the authority or service assumption at each interface.
 3. Explain a historical transition's problem, decision, tradeoff and consequence for developers today.
 4. Separate document maturity, implementation, testnet work, production deployment and research.
 5. Read a bounded specification/discussion, retain source context, and draft a useful contribution with honest limits.
