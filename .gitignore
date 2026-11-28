@@ -12,7 +12,20 @@
 # Public course manifest
 !/.gitignore
 !/README.md
+!/CONTRIBUTING.md
 !/setup.md
+!/PROMPT.md
+!/PUBLISH.md
+!/course.json
+!/scripts/check_course.py
+!/tests/test_course_checks.py
+!/.github/workflows/course-checks.yml
+!/docs/publishing-readiness.md
+!/docs/course-wide-coverage-and-validation.md
+!/docs/coverage-modules02-04.md
+!/docs/coverage-modules05-07.md
+!/docs/coverage-modules08-10.md
+!/module01-foundations/reference/mainnet-block-15537394.json
 !/docs/module01-instructional-audit.md
 !/docs/modern-ethereum-curriculum-plan.md
 !/docs/ethereum-status-register.md

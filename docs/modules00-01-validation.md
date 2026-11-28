@@ -1,5 +1,7 @@
 # Modules 00–01 implementation: coverage and validation
 
+Historical first implementation report. The later comprehensive rewrite adds block-formation labs and a real-block case; consult the [current course-wide report](course-wide-coverage-and-validation.md) for those changes.
+
 Completed 2026-11-27. This records actual implementation and checks, not another proposed curriculum plan. Four substantial orientation lessons, four separate exercises, the orientation assessment/index/source packet, expanded Foundation lessons 1.2/1.3, revised exercises/assessment, and entry-point navigation are implemented. Lesson 1.1 retains the approved instructional baseline with a named production account-delegation exception. Modules 02–10 are unchanged.
 
 ## Exercise prerequisite audit — Module 00

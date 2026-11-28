@@ -35,8 +35,14 @@ Keep assessed work in `assessment-answers.md` and separate source files named by
 
 ## Independent study and contemporary scope
 
-Read each textbook lesson before opening its independent exercise. Worked examples teach a method; your commands, observations and conclusions must come from your own task. Keep predictions visible, retain errors, and revisit the named prerequisite when a requirement feels unexplained. There are no arbitrary answer-length limits. Modules 00–01 include section-level prerequisite directions and explicit assessment criteria; later modules retain the existing engineering progression for subsequent instructional updates.
+Read each textbook lesson before opening its independent exercise. Worked examples teach a method; your commands, observations and conclusions must come from your own task. Keep predictions visible, retain errors, and revisit the named prerequisite when a requirement feels unexplained. There are no arbitrary answer-length limits. All modules connect required exercise operations to taught prerequisites or bounded primary-source reading. The engineering progression now includes manual block formation, substantive Solidity/security demonstrations, standard-library indexing and operational recovery.
 
 Contemporary claims have a date, network and evidence scope. The [Ethereum status register](docs/ethereum-status-register.md) distinguishes production capabilities, standards/practices, planned upgrades and research. The source packet in Module 00 provides fixed revisions and access-failure guidance. Proposal status alone does not prove activation, and a local simulation does not prove production consensus or security.
 
-After the core, use the separate [post-foundation roadmap](docs/post-foundation-roadmap.md) to choose advanced development, infrastructure, security or research study with explicit prerequisite bridges. It is not an extra requirement for the escrow capstone. For the completed implementation's coverage and checks, see [Modules 00–01 validation](docs/modules00-01-validation.md).
+After the core, use the separate [post-foundation roadmap](docs/post-foundation-roadmap.md) to choose advanced development, infrastructure, security or research study with explicit prerequisite bridges. It is not an extra requirement for the escrow capstone. For prerequisite maps and actual checks, see the [course-wide coverage and validation report](docs/course-wide-coverage-and-validation.md).
+
+## Source, contributions and publication
+
+Use the [canonical GitHub repository](https://github.com/ajbeaver/Ethereum0-100), [issues](https://github.com/ajbeaver/Ethereum0-100/issues) and [contribution guide](CONTRIBUTING.md) for reproducible corrections. `course.json` identifies the edition and canonical ordered inputs; run `python3 scripts/check_course.py` to check repository integrity without reading ignored learner files.
+
+[Offband Learn publishing requirements](PUBLISH.md) and [publishing readiness](docs/publishing-readiness.md) describe a later self-hosted static application. This repository remains fully usable without that website, accounts or remote execution. The curriculum rewrite does not deploy a site or change production infrastructure.
