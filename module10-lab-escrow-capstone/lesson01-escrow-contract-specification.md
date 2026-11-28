@@ -1,71 +1,87 @@
-# Lesson 10.1 — Escrow contract specification
+# Lesson 10.1 — Specify and build Lab Escrow in reviewable checkpoints
 
-**Course:** Ethereum 0–100, Edition 1  
-**Module:** [10 — Lab Escrow Capstone](README.md)  
-**Estimated study time:** 30–50 minutes
+**Module:** [10 — Lab Escrow Capstone](README.md)
 
-## Learning objectives
+**Prerequisites:** Modules 03–07 for Solidity, interfaces, state machines, Foundry tests and accounting security; Module 09 for deployment/operation identity. Revisit the linked topic when a mechanism below is unfamiliar. This chapter gives architecture and acceptance requirements, not a completed contract implementation.
 
-1. Translate a transition table into a small public interface.
-2. Preserve exact principal and credit accounting across settlement.
-3. Emit a complete event record for off-chain replay.
+## Objectives and the system boundary
 
-## 10.1.1 — Roles and interface
+Lab Escrow is a single-chain native-ETH application. A payer creates a deposit for a payee; the payer may release before its deadline or refund at/after it. Settlement creates a withdrawable credit rather than calling the recipient. The owner later withdraws to a chosen recipient. A Python indexer reconstructs the same obligations from events.
 
-Build `src/LabEscrow.sol` in a new Foundry project. Deposit IDs start at 1 and increase by one on successful open. Each deposit stores payer, payee, amount in wei, deadline as a Unix timestamp, and state. Use Missing, Active, Released, and Refunded. Keep records queryable after settlement.
+The capstone deliberately excludes token support, cross-chain messaging, global administration, upgradeability and automatic timed execution. Those would add different authority/accounting assumptions. The contract is not a background process: a deadline permits or rejects a transaction when executed, not an automatically scheduled refund.
 
-| Method | Preconditions | Effects |
+## 10.1.1 — Checkpoint A: a written transition model
+
+Before choosing storage syntax, draw the states `Missing`, `Active`, `Released`, `Refunded`. `Missing` is the zero/default state for an ID with no record. IDs start at 1 and increase by one for successful openings. Keep historical records after settlement. Each deposit retains payer, payee, original amount in wei and deadline as a Unix timestamp.
+
+| Method | Preconditions | Committed effects |
 |---|---|---|
-| `open(address payee,uint256 deadline)` payable | Positive value, nonzero payee distinct from payer, deadline in the future | Create Active record, increase active principal, return ID |
-| `release(uint256 id)` | Active, caller is payer, timestamp < deadline | Mark Released, move principal to payee credit |
-| `refund(uint256 id)` | Active, caller is payer, timestamp >= deadline | Mark Refunded, move principal to payer credit |
-| `withdraw(address payable recipient)` | Caller has positive credit and recipient is nonzero | Clear caller credit, reduce unpaid total, send exact credit and revert on failure |
+| `open(address payee,uint256 deadline)` payable returns ID | Positive value; nonzero payee distinct from payer; deadline strictly in future | Create Active record with payer=`msg.sender` and amount=`msg.value`; increase active principal; consume next ID |
+| `release(uint256 id)` | Active; caller is payer; timestamp < deadline | Mark Released; reduce active principal; credit original principal to payee; increase unpaid credits |
+| `refund(uint256 id)` | Active; caller is payer; timestamp >= deadline | Mark Refunded; reduce active principal; credit original principal to payer; increase unpaid credits |
+| `withdraw(address payable recipient)` | Caller has positive credit; nonzero recipient | Clear caller credit; reduce unpaid total; transfer exactly the old credit; revert on transfer failure |
 
-Provide getters for deposit details, per-user credit, active principal, and unpaid credits. Use custom errors with clear semantics. Protect withdrawal from nested withdrawal, update effects before interaction, and review callbacks into all other entry points. Avoid a receive function, global admin, upgradeability, or loops over deposit history.
+Expose getters for a deposit's original parties/amount/deadline/state, credit per owner, total active principal and total unpaid credit. You may choose getter names; publish their exact ABI signatures in `design.md` before integrating the indexer. Use stable error semantics and custom errors as taught in Modules 03/05. An unknown ID must not behave like a zero-value active deposit.
 
-## 10.1.2 — Translate the interface into state ownership
+These requirements are your contract, not a suggested happy path. For each row, identify success, rejection and unchanged-state tests. Include exact boundary timestamps and repeated calls. A reverted open should not permanently consume an ID. A wrong caller must not mutate state even when value/deadline conditions otherwise pass.
 
-Each deposit retains its original principal and parties even after settlement. Its terminal status records what happened; it does not mean the record should be erased. The aggregate active principal counts only active deposits. Unpaid credit is tracked per credit owner and summarized in the unpaid total.
+## 10.1.2 — Checkpoint B: ledger obligations before payout code
 
-Opening 7 wei creates an active obligation for 7. Releasing it changes which party may claim that amount without moving ETH out of the vault. Withdrawal later consumes that owner's credit and transfers the assets. Keeping these steps separate is what lets a recipient rejection fail one withdrawal without undoing the deposit's settlement history.
+Let active principal be the sum of amounts in Active deposits. Let unpaid total be the sum of all owners' credits. The required solvency relation is:
 
-A successful open consumes the next ID; a reverted open should not leave a gap caused by committed state. Use the state's Missing value to reject unknown IDs, and do not equate a default mapping record with an active zero-value deposit. The positive-value rule and zero-state convention work together.
+```text
+contract ETH balance >= active principal + unpaid total
+```
 
-## 10.1.3 — Event contract
+An equality is expected in ordinary controlled flows, but unsolicited ETH can increase assets without granting an entitlement. Do not distribute a surplus by inventing a deposit or increasing every owner's credit. Module 06 teaches why balance and recognized liability are separate values.
 
-Use these event signatures and indexed fields. All other fields go into data.
+For a worked bookkeeping trace, a fictional unrelated vault starts with a 5-wei active claim and a 3-wei unpaid claim, holding 8 wei. Settling the active claim changes totals to 0 active and 8 unpaid without moving ETH. A subsequent successful withdrawal of 3 decreases unpaid/assets to 5. A failed payout leaves its owner's claim and totals unchanged. Work through the same invariants for your own capstone cases with different parties/amounts before running tests.
 
-| Event signature | Indexed fields | Meaning |
+A common defect subtracts active principal twice, or adds credit without removing the active obligation. Another changes total credit but assigns it to the wrong owner. Aggregate solvency alone will not detect every ownership error. Assert per-record and per-owner state as well as totals.
+
+## 10.1.3 — Checkpoint C: control transfer is an explicit boundary
+
+A payout calls executable recipient code. Update the caller's credit and unpaid total before the interaction, protect nested withdrawal, and revert the whole operation if the transfer fails. A reentrancy guard is a defense at specified entries, not a replacement for consistent accounting at every observable callback point.
+
+Settlement must make no recipient call: it only moves an obligation from active principal to owner credit. This lets a rejecting payee fail its own withdrawal without blocking a payer's release/refund or another user's withdrawal. The recipient of payout can differ from the credit owner; sending to Carol does not make Carol the owner of Bob's earlier credit.
+
+Review callbacks into every externally reachable operation. A callback may attempt nested withdrawal, unrelated release/refund or a new legitimate open. For each, state whether it is allowed, which actor/record it concerns and why invariants hold. Do not label all code-bearing accounts malicious or exclude legitimate contract wallets merely to avoid reasoning about the boundary.
+
+Reuse the testing mechanisms from Module 05 and attack-fixture method from Module 06, but write your own capstone assertions from this transition model. Fund an unrelated honest user's claim so an attempted double payment can reveal loss. Have the attacker record/catch a rejected callback when needed, so a secure payout can still succeed rather than simply making every contract recipient unusable.
+
+## 10.1.4 — Checkpoint D: an event contract for independent replay
+
+Emit exactly one corresponding event per successful operation. Use these canonical signatures and indexed fields:
+
+| Event | Indexed arguments in topic order | Unindexed data words |
 |---|---|---|
-| `Opened(uint256,address,address,uint256,uint256)` | id, payer, payee | Data is amount and deadline |
-| `Released(uint256,address,uint256)` | id, payee | Data is credited amount |
-| `Refunded(uint256,address,uint256)` | id, payer | Data is credited amount |
-| `Withdrawn(address,address,uint256)` | credit owner, recipient | Data is amount withdrawn |
+| `Opened(uint256,address,address,uint256,uint256)` | id, payer, payee | amount, deadline |
+| `Released(uint256,address,uint256)` | id, payee | credited amount |
+| `Refunded(uint256,address,uint256)` | id, payer | credited amount |
+| `Withdrawn(address,address,uint256)` | credit owner, recipient | withdrawn amount |
 
-Emit one corresponding event per successful operation. If withdrawal sends to a recipient that calls back into another state-changing path, event order must still permit faithful replay. Emit the withdrawal event after accounting effects and before the external call. A failed transfer reverts the event along with the accounting changes. State which functions may be called during a callback in your threat model.
+Argument names do not enter topic-zero hashing, but order/types/indexing determine decoding. Document exact schemas and compute topic hashes with Cast as in Modules 04/08. A failed/reverted operation must leave no surviving event or accounting mutation.
 
-## 10.1.4 — Decide what a callback is allowed to observe
+For withdrawal, emit after accounting effects and before the external call. A permitted callback that opens another deposit should produce its nested Opened event after the outer Withdrawn, matching causal ledger order. If payout later reverts, both the prepared withdrawal event and nested effects/logs revert. Emission before interaction does not create a successful-payment record from a reverted transaction.
 
-Withdrawal clears the caller's credit and reduces the unpaid total before the external call. At that moment its accounting must already describe the post-withdrawal obligation. A nested withdrawal must be rejected according to the required protection, while other entry points must still preserve their own role, state, and accounting contracts.
+Events and getters are independent interfaces describing the same model. An event must include enough information for deterministic replay; a getter helps verify reconstructed state. Emitting a plausible event is not a substitute for correct storage, and correct storage does not repair a missing event for an indexer.
 
-Event ordering communicates this same causal sequence to the indexer. If the recipient callback legitimately opens a new deposit, that nested Opened event should occur after the outer withdrawal has already been journaled. Otherwise a replay consumer can see a different operation order from the ledger effects it is expected to reproduce.
+## 10.1.5 — Implementation checkpoints and tests
 
-A revert removes both the prepared withdrawal event and its accounting changes. Emitting before the external call therefore does not publish a successful payment from a failed transaction. This combines the earlier event-rollback and checks-effects-interactions models into one contract.
+Start an empty capstone project; pin Solidity 0.8.30, Cancun target and the taught Foundry test dependency. Do not copy an old student exercise directory or silently overwrite it. Implement and review in this order:
 
-### Build an acceptance argument, not extra features
+1. Types, storage, getters and opening. Test default Missing records, initialization, invalid open inputs and ID progression.
+2. Release/refund without external calls. Test correct owner, exact deadline, every invalid state and repeated settlement.
+3. Withdrawal effects and interaction. Test no credit, zero recipient, successful alternate recipient, rejected payout and callback behavior.
+4. Event interface and causal order. Decode real receipts and compare fields with storage effects, including rollback and nested-call ordering.
+5. Multi-user accounting and bounded action sequences. Derive expected outcomes from a transition table; fuzz/invariants explore inputs but do not define correctness for you.
 
-Map every table row to success, rejection, and unchanged-state tests. Include the exact deadline, repeated settlement, rejecting recipient, callback attempts, and independent users. Keep the required native-ETH scope, no history loops, and no global administrator. Adding upgrades or asset support would create new authority and accounting questions rather than improve completion of this specification.
+Each checkpoint has evidence: source revision, test names/results, pre/post state and explanation of any failing case. A large final test dump without requirement mapping makes omissions hard to see. When a test fails, isolate the first incorrect transition using traces; do not weaken the specification to make the implementation pass.
 
-Check reused code against these authoritative preconditions and event fields before treating an earlier example as capstone-compatible.
+## Ordering, limits and readiness
 
-## Self-review
+Two operations can compete around a deadline or shared state. Validation uses execution-time state and timestamp, not the user's submission time. If release executes before deadline it can succeed; a later competing refund then sees a terminal state and must reject. If refund executes at/after deadline first, release must reject. Nonce ordering only constrains one sender's transactions; broader block ordering and stale simulations remain operational concerns.
 
-Why does settlement change liabilities without changing the vault balance? What event order should an indexer see when withdrawal calls a recipient that opens another deposit?
+There is no global history loop or automatic payout to all depositors. Those would introduce gas/liveness risks. This design's small scope enables a clear security argument; it is not a production audit or a promise that every unmodeled adversarial interaction is harmless.
 
-## Practice
-
-Work through the [exercise specification](exercises/lesson01/lesson01.md). Continue with the next chapter in the [module index](README.md) after reviewing your work.
-
-## Further reading
-
-- [Solidity contracts and events](https://docs.soliditylang.org/en/latest/contracts.html)
+Before the [exercise](exercises/lesson01/lesson01.md), explain why settlement changes liabilities without moving assets, why withdrawal's recipient need not own credit, why default state must be Missing, and why event-before-interaction ordering matters. Revisit Modules 04/06 if the call/rollback trace is unclear. Next: [indexer integration](lesson02-indexer-and-reconciliation.md). Reference: [Solidity security considerations](https://docs.soliditylang.org/en/latest/security-considerations.html).

@@ -1,27 +1,23 @@
-# Exercise 8.3 — Reorg recovery
+# Exercise 8.3 — Detect and recover a replaced suffix
 
-**Textbook:** [Reorg recovery](../../lesson03-reorg-recovery.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Detect and recover a replaced suffix](../../lesson03-reorg-recovery.md)
 
-## Part A — Predict
+## Prerequisites and starting state
 
-A stored cursor is height 9 and the node now reports height 8. What should the indexer show while reconciling? How is that different from seeing no logs at height 9?
+Complete Exercises 8.1–8.2 and Lesson 8.3. Extend your own journal design; do not use a hidden course implementation. For the live experiment recreate the complete textbook SignalFeed from Module 04 on a fresh pinned-Cancun Anvil, adapt your event-schema decoder to its Sampled schema, and record creation identity. Keep this separate from synthetic ReadingSet tests.
 
-## Part B — Investigate and build
+## A — Predict
 
-Extend `journal.py` with checkpoint hashes. Use the snapshot/revert workflow to create two histories above the same deployed feed. Reject stale progress, replay from deployment, and prove the final view includes only the replacement report. Save the block evidence in `recovery.md`.
+A saved checkpoint is height 9/hash X while the current endpoint reports head 8. Explain what the display should say and which read would distinguish unavailable evidence from a shorter current history. Compare this with a successful no-log result for a valid range.
 
-## Part C — Design reasoning
+## B — Build the recovery case
 
-Why is the database’s chain ID insufficient to detect either a reorg or a local reset?
+Extend your journal with checkpoint-hash verification and a documented short-chain rebuild policy. Take a snapshot after feed deployment. Choose and submit a report, index it and retain old receipt/block/checkpoint/projected state. Restore the snapshot successfully, submit a report with different calldata for the same sensor, and detect the stale checkpoint. Verify retained deployment identity, rebuild and show only replacement history contributes to the final view.
 
-## Submission
+Record the original and replacement evidence separately in `recovery.md`. Use your manually predicted latest-reading table as the independent oracle; SignalFeed need not store a reading getter. Show an empty range's checked hash also participates in progress. Then restart the whole node and demonstrate refusal under the stale creation record before any reimport.
 
-Keep predictions, commands, observed results, and design answers in `lesson03-answers.md`. Include any source files required in Part B.
+## C — Reason about limits
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Explain why chain ID alone cannot detect either changed suffix or reset, why rebuilding after redeploying would be a different experiment, and why Anvil does not demonstrate mainnet finality. Save code/tests plus `lesson03-answers.md`. Prerequisites: §8.3.1–2 checkpoint/rebuild, §8.3.3 snapshot commands, §8.3.4 identity, §8.3.5 pinned verification and §8.3.6 failure policy.
 
 **Status:** Not submitted

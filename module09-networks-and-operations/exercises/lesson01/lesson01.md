@@ -1,27 +1,25 @@
-# Exercise 9.1 — Network and deployment identity
+# Exercise 9.1 — Verify a deployment before any write
 
-**Textbook:** [Network and deployment identity](../../lesson01-network-and-deployment-identity.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Verify a deployment before any write](../../lesson01-network-and-deployment-identity.md)
 
-## Part A — Predict
+## Starting state and prerequisites
 
-Two nodes share the same chain ID and first account address. The Counter address is present on one and missing on the other. Which manifest checks would catch the difference?
+Complete Lesson 9.1, Module 03 Counter deployment and Module 08's Python RPC/file bridge. Recreate the textbook Counter in a new demonstration project if earlier files are unavailable. Use separate loopback nodes; do not connect a funded wallet.
 
-## Part B — Investigate and build
+## A — Predict
 
-Build `check_deployment.py` to read a manifest for your locally deployed Counter and validate chain ID, creation receipt, block hash, and current code. Use Cast for hashing or invoke it from Python. Run against the expected node, then a second loopback node with a different chain ID. Demonstrate that neither mismatch path sends a transaction. Repeat after a restart with the original chain ID and no redeployment.
+Two nodes share a configured chain ID and first account. Counter exists only on one. Predict which checks expose the difference, and why matching nonempty runtime code still would not prove identical initialization/history.
 
-## Part C — Design reasoning
+## B — Implement the guard
 
-Why should a command that prepares a transaction verify chain and deployment before displaying a success-ready prompt?
+Create `check_deployment.py` and a JSON manifest generated from your actual local Counter. Validate structure, chain ID, creation receipt/address/status, current creation block hash and runtime code hash. Preserve compiler/target/source/constructor evidence. Use Cast via a subprocess argument list for Keccak if desired; no keys belong in the manifest.
 
-## Submission
+Run the verifier on the expected node, on a second node with different chain ID, and after restarting the original node with the same ID but no redeployment. Include a deliberately altered expected code hash or creation hash and show refusal. Clearly distinguish mismatch from unavailable evidence. No validation path may send a transaction or automatically alter the expected manifest.
 
-Keep predictions, commands, observed results, and design answers in `lesson01-answers.md`. Include any source files required in Part B.
+Record before/after block/nonce observations plus the request/code-path audit supporting read-only behavior. Use explicit paths/URLs instead of relying on inherited terminal variables.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+## C — Explain and submit
+
+Why should identity checks precede simulation and signature preparation? What trust in the provider remains after they pass? Save manifest, verifier, test evidence and `lesson01-answers.md` beside this specification. Prerequisites: §9.1.1–2 identities/schema, §9.1.3 capture, §9.1.4 Python/check semantics, §9.1.5 negative experiments and §9.1.6 signing boundary.
 
 **Status:** Not submitted

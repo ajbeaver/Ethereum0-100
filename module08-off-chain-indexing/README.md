@@ -1,38 +1,40 @@
 # Module 08 — Off-chain Indexing
 
-**Course:** Ethereum 0–100, Edition 1  
-**Prerequisite:** [Tokens and Composition](../module07-tokens-and-composition/README.md)
+**Course:** Ethereum 0–100, Edition 1
+
+**Prerequisite:** [Tokens and Composition](../module07-tokens-and-composition/README.md). Use Python 3.12+ and setup's SQLite check; Lesson 8.1 supplies the networking/JSON bridge and 8.2 teaches the required SQL operations.
 
 ## Purpose
 
-Read contract history into Python, persist a local projection, and reconcile when the chain view changes.
+Build a standard-library pipeline from bounded RPC evidence through validated events to an atomic, replayable SQLite view. Learn to distinguish source evidence, interpretation and canonical-history recovery.
 
 ## Learning objectives
 
-1. Filter logs by contract address, topic, and bounded block range.
-2. Design stable identifiers for event ingestion.
-3. Detect checkpoint mismatch using block hashes.
+1. Validate source/schema and numeric order before projection.
+2. Persist exact amounts and deduplicate both records and effects.
+3. Commit journal, projection and checked progress together.
+4. Recover a replaced suffix under verified deployment and refuse stale identity after reset.
 
 ## Chapters
 
-| Lesson | Textbook | Exercise specification |
+| Lesson | Textbook | Independent exercise |
 |---|---|---|
 | 8.1 | [Reading and decoding logs](lesson01-reading-and-decoding-logs.md) | [Exercise](exercises/lesson01/lesson01.md) |
 | 8.2 | [Persistence and replay](lesson02-persistence-and-replay.md) | [Exercise](exercises/lesson02/lesson02.md) |
 | 8.3 | [Reorg recovery](lesson03-reorg-recovery.md) | [Exercise](exercises/lesson03/lesson03.md) |
 
-## Workflow
+## Study and evidence workflow
 
-1. Read the textbook chapter.
-2. Predict before you run the example.
-3. Complete the exercise from its written requirements and save your evidence.
-4. Review your answers and repeat any experiment you cannot explain.
-5. Submit the [100-point assessment](assessment.md) after all three lessons.
+Read the conceptual explanation and worked example before predicting and completing the independent task. Keep source observations, expected results and conclusions separate. Each exercise names prerequisites and artifacts; there is no arbitrary time or answer-length cap. Do not copy teaching output as evidence from your run.
 
-## Lab Escrow connection
+Complete the [100-point assessment](assessment.md) after all three exercises. Keep learner code/answers beside their specification in a private project; only course specifications are public. The coverage and actual checks are recorded in the [Modules 08–10 validation report](../docs/coverage-modules08-10.md).
 
-Build a replayable SQLite index keyed by chain, deployment, and canonical block evidence.
+## Lab Escrow checkpoint
+
+Build a replayable SQLite index bound to deployment and canonical block evidence.
+
+**Previous:** [Tokens and Composition](../module07-tokens-and-composition/README.md)
+
+**Next:** [Networks and Operations](../module09-networks-and-operations/README.md)
 
 **Status:** Not started
-
-**Next module:** [Networks and Operations](../module09-networks-and-operations/README.md)

@@ -1,27 +1,25 @@
-# Exercise 10.2 — Indexer and reconciliation
+# Exercise 10.2 — Build the independent event projector and verifier
 
-**Textbook:** [Indexer and reconciliation](../../lesson02-indexer-and-reconciliation.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Build the independent event projector and verifier](../../lesson02-indexer-and-reconciliation.md)
 
-## Part A — Predict
+## Prerequisites and starting state
 
-The indexer receives the same Withdrawn event twice after a network retry. Predict results for a replay that deduplicates before applying and one that subtracts credit on every delivery.
+Complete your contract checkpoint and Lesson 10.2. Your own stable contract/getter/event specification is the integration input. Create a new database per isolated experiment and retain the actual manifest from your local deployment.
 
-## Part B — Investigate and build
+## A — Predict
 
-Implement `indexer.py` and `test_indexer.py`. Use saved fixtures for duplicate logs, an empty range, a uint256-sized amount, a failed import with retry, and replaced history. Compare one live local projection against pinned contract getters. Include a CLI usage example in `design.md`.
+The same Withdrawn log is delivered twice. Compare a projector that deduplicates before applying effects with one that subtracts owner credit on every delivery. Explain why unique journal rows alone do not settle the question.
 
-## Part C — Design reasoning
+## B — Implement and verify
 
-Which errors should stop indexing, and which warrant rebuilding from deployment? Describe how you would distinguish them using the manifest.
+Write `indexer.py` and `test_indexer.py` using Python standard-library RPC/JSON/SQLite. Accept explicit endpoint, manifest and database paths. Validate deployment, query bounded ranges, decode the four exact event schemas, preserve raw evidence/identity/order, apply valid state transitions, persist uint256 amounts losslessly, and commit journal/projection/checkpoint atomically.
 
-## Submission
+Test duplicate/conflicting logs, empty ranges, a uint256-sized amount, malformed data, impossible transition, injected batch failure with retry and replaced suffix under a retained deployment. Create fixtures yourself from recorded local evidence or clearly labeled synthetic schema values; no hidden fixture download is required. Compare at least one live local projection with pinned contract getters, including individual owner credits and aggregate totals. Include CLI usage and command mutation boundaries in `design.md`.
 
-Keep predictions, commands, observed results, and design answers in `lesson02-answers.md`. Include any source files required in Part B.
+Then reset the node fully and show stale-creation refusal before importing or writing. Keep this separate from suffix recovery. Display indexed height/hash and meaningful mismatch/error messages.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+## C — Explain and submit
+
+Which errors call for stopping, retrying a read, rebuilding under verified deployment, or rejecting stale identity? Save code/tests/fixtures plus `lesson02-answers.md` with original predictions and observed results. Prerequisites: §10.2.1 identity, §10.2.2 schema, §10.2.3 semantics, §10.2.4 persistence and §10.2.5 recovery/verification, built on Modules 08–09.
 
 **Status:** Not submitted
