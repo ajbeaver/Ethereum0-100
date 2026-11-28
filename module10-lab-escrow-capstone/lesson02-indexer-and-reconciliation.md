@@ -1,61 +1,64 @@
-# Lesson 10.2 — Indexer and reconciliation
+# Lesson 10.2 — Integrate the event journal, projection and verifier
 
-**Course:** Ethereum 0–100, Edition 1  
-**Module:** [10 — Lab Escrow Capstone](README.md)  
-**Estimated study time:** 30–50 minutes
+**Module:** [10 — Lab Escrow Capstone](README.md)
 
-## Learning objectives
+**Prerequisites:** Lesson 10.1's stable contract/event/getter specification, Module 08's Python/SQLite pipeline and recovery, and Module 09's manifest checks. Your implementation is still independent; this chapter gives integration boundaries and acceptance checkpoints rather than a completed indexer.
 
-1. Build a Python SQLite projection from the four capstone events.
-2. Make replay idempotent and reject invalid deployment history.
-3. Compare projected state with on-chain getters at one block.
+## Objectives and architecture
 
-## 10.2.1 — Inputs, storage, and replay
+Build a standard-library Python tool that validates deployment identity, imports canonical event evidence, projects obligations and compares them with pinned contract state. Keep functions for RPC retrieval, schema decoding, state transition, persistence and presentation separate so saved evidence can test each layer.
 
-Create `indexer.py` with an explicit RPC URL, deployment manifest path, and database path. The deployment manifest carries chain ID, contract address, creation transaction hash, block number and hash, and runtime-code hash. Validate it before importing. Use the Python standard library for RPC and SQLite. You may call Cast to compute Keccak topic hashes once or capture and document the expected hashes in the decoder.
+## 10.2.1 — Checkpoint E: define inputs and validation
 
-Scan bounded ranges starting at the creation block. Filter by emitter and the four known signature topics. Decode integers as Python ints and persist arbitrary wei amounts losslessly. Store raw log identity, order, and block hash. Apply events in ascending numeric chain order:
+`indexer.py` must accept explicit RPC URL, deployment manifest path and database path. You may choose command names such as inspect/import/rebuild/verify; document their read/write behavior. Local database mutation is different from broadcasting an Ethereum transaction. The indexer must not authorize chain writes or automatically redeploy a contract when identity fails.
 
-1. Opened creates a deposit and increases active principal.
-2. Released or Refunded changes an active record to its terminal state and adds the specified credit.
-3. Withdrawn subtracts credit from the owner, who can differ from the recipient.
+Validate the manifest before accepting logs. Bind the database to the same deployment. Check chain ID, creation receipt/address/status, current creation block hash and observed runtime-code hash using Module 09's method. A full reset invalidates creation identity; a changed suffix under a retained deployment calls for a different recovery path. A network outage is unresolved evidence, not either identity outcome.
 
-Reject impossible transitions, invalid field sizes, and negative credit. Store the journal, projection updates, and range checkpoint in one database transaction. A mismatch at the checkpoint triggers a rebuild from verified deployment history or a clear error when deployment itself is stale.
+Capture a bounded end height/hash and scan inclusive chunks from creation. Filter by emitter and the four known topic-zero signatures. Empty successful ranges are valid checkpoint progress; RPC errors, malformed responses and unavailable historical evidence are not. A provider's capability limit should produce a clear diagnostic or documented smaller retry, not a false claim that the range contained no events.
 
-## 10.2.2 — Replay is another implementation of the state machine
+## 10.2.2 — Checkpoint F: decode known schemas exactly
 
-A decoder turns bytes into typed event fields. The projector then applies the capstone's transition rules. It should not treat every well-shaped event as automatically meaningful. Released for a missing ID, a second settlement, a mismatched amount, or a withdrawal exceeding credit indicates inconsistent evidence or a faulty projection.
+For each event in Lesson 10.1, write down the number and meaning of topics/data words before coding. Opened has topic zero plus three indexed arguments and two data words. Released/Refunded have topic zero plus two indexed arguments and one data word. Withdrawn has topic zero plus two indexed addresses and one amount word. Validate widths, address padding and nonnegative numeric positions before interpretation.
 
-For a release, require an active record whose stored payee and principal agree with the event. Move that principal out of the active total and into that payee's credit. Refund uses the stored payer instead. Withdrawn consumes the credit owner's entitlement; the recipient is a payout destination, not necessarily the account whose credit decreases.
+The same uint256 decoder can read an ID, amount or deadline, but the schema assigns meaning. Do not turn a payee topic into a payer field because their byte widths match. Keep source log identity and raw bytes next to decoded values for auditability. Normalize comparison case for addresses without truncating leading bytes.
 
-These checks do not replace on-chain verification. They make the projection's assumptions explicit and prevent corrupt data from silently accumulating into a plausible table.
+Use `cast keccak` to calculate the four canonical topic hashes once and retain the expected values or invoke Cast through argument lists as taught in 9.1. Python's `hashlib.sha3_256` is a different function. A wrong topic hash can produce a successful empty result, which is why filter verification matters before concluding no deposits exist.
 
-## 10.2.3 — One accepted prefix, one transaction
+## 10.2.3 — Checkpoint G: replay obligations, not just event names
 
-Capture explicit range boundaries and validate their block context. Insert source logs, apply only newly accepted events, and advance the checkpoint together. If decoding or a transition check fails, roll back that import range and retain the previous accepted checkpoint. A printed “processed through H” must describe committed state.
+Apply accepted logs in numeric `(block number, transaction index, log index)` order. The projector's transition rules follow the contract model:
 
-Use the single-writer lab model and transactional connection behavior from Lesson 8.2. Store uint256-domain amounts losslessly, perform arithmetic as Python integers, and expose decimal representations deliberately. A small SQLite schema is sufficient; a message broker or indexing framework would add machinery without clarifying the required guarantees.
+| Event | Required prior interpretation | New interpretation |
+|---|---|---|
+| Opened | ID absent; positive principal; valid parties/deadline under the event contract | Active record, active total increased |
+| Released | Active record with matching payee and principal | Released; active decreases, payee credit/unpaid increase |
+| Refunded | Active record with matching payer and principal | Refunded; active decreases, payer credit/unpaid increase |
+| Withdrawn | Owner credit covers and, under this full-credit method, equals amount | Owner credit consumed; unpaid decreases; recipient is recorded separately |
 
-## 10.2.4 — Verification is part of the feature
+The indexer does not infer transaction caller authorization from an event alone; it relies on the verified contract behavior and later reconciliation. It can still reject impossible sequences, wrong stored party/amount, repeated settlement and negative credit. A well-shaped event for a missing ID is not a valid state transition.
 
-Expose a command that prints deposit status, each observed user’s credit, active principal, unpaid total, and indexed height and hash. Pin contract getter queries to that height and verify the block hash around the read. Report differences with the specific record and observed values. The projection may lag the head. Show its indexed height explicitly.
+For a worked diagnostic, imagine a projection has unpaid total 12, assigning 5 to Dana and 7 to Eli, while the pinned contract assigns 7 to Dana and 5 to Eli. Total equality conceals a recipient bug. Investigate decoded indexed-field order and owner/recipient mapping before assuming an RPC outage. Independent expectations should include ownership and intermediate states, not only final aggregate zero.
 
-## 10.2.5 — Reconcile both totals and ownership
+## 10.2.4 — Checkpoint H: one accepted prefix, one commit
 
-Suppose the projected unpaid total is 7 and the getter also returns 7. If the projection assigns it to Alice while the contract assigns it to Bob, the aggregate match hides a serious error. Compare deposit states, stored parties/amounts, individual credits, and totals at the shared indexed block.
+Persist raw journal entries with a unique chain/deployment-scoped event identity. Duplicate delivery with identical payload must not repeat effects. A conflicting payload at an existing identity stops the batch. Either update projections only for newly inserted evidence or rebuild deterministically from the accepted journal. Do not mix those approaches in a way that adds old credits twice.
 
-If the hash check around the getter reads fails, discard the comparison rather than interpreting mixed-time values as an accounting defect. Report lag using the indexed height required above.
+Journal insertion, persisted projection changes and checkpoint advancement form one SQLite transaction. Inject an exception after some writes but before commit; reopening must show the prior journal/projection/checkpoint together. An empty range still updates a checked end-block reference. Store uint256 amounts losslessly as decimal TEXT and perform accounting with Python integers; avoid SQL numeric coercion or floating-point ETH arithmetic.
 
-The verification command is part of the delivered interface because it makes the derived view auditable. A successful ingestion command alone cannot establish that the intended contract and projector agree.
+Use saved fixtures for valid sequences, duplicate delivery, malformed words, unknown IDs, impossible settlement, a large uint256 amount and failure halfway through an import. These are student-created test inputs, not hidden production dependencies. You can produce fixtures by recording your own local contract or construct clearly labeled synthetic records from the taught schema. Synthetic records test decoder/projector behavior, not actual inclusion.
 
-## Self-review
+## 10.2.5 — Checkpoint I: recover and verify the same snapshot
 
-Which well-encoded events should the projector still reject? Why does matching aggregate unpaid credit not establish correct credit ownership?
+Before resume, compare the stored checkpoint hash at its height. A mismatch under a valid creation identity triggers your documented short-chain rebuild policy. A missing/mismatched deployment refuses recovery under the old manifest. Preserve before/after history evidence, including the common deployment and replacement suffix. Deleting the database and redeploying cannot prove this property.
 
-## Practice
+The verification command must display indexed height/hash, deposit records, per-owner credit, active principal and unpaid total. At the indexed height, query corresponding getters with the ABI signatures documented in `design.md`. Check the block hash before/after the getter read set; if it changed, discard the comparison. Show mismatches by record/field/expected/observed value and show lag from the current head.
 
-Work through the [exercise specification](exercises/lesson02/lesson02.md). Continue with the next chapter in the [module index](README.md) after reviewing your work.
+A pinned comparison with the endpoint is not independent cryptographic verification of its honesty. A successful reconciliation also cannot detect every bug if the contract and projector share the same wrong model. Compare both with manually derived state tables and tests whose expectations were written before execution.
 
-## Further reading
+## Testing the integration without hiding the student's work
 
-- [Python sqlite3](https://docs.python.org/3/library/sqlite3.html)
+Start with a manually decoded log from a known successful local operation. Compare it with the getter at that block. Then import a short range twice and compare row counts, credits and checkpoint. Next import an empty range, inject a batch failure, replace a suffix and finally reset the whole node. Each experiment isolates a different guarantee: parsing, idempotency, empty-progress accounting, atomicity, canonical recovery and identity refusal.
+
+Do not debug all layers at once. If decoding fails, test the saved record without RPC. If projection differs, replay a minimal event sequence. If database state differs from in-memory expectation, inspect transaction boundaries. If a getter differs only at latest, first align the block context. A printed progress message must reflect a committed transaction, not a line reached before commit.
+
+Before the [exercise](exercises/lesson02/lesson02.md), explain why a duplicate Withdrawn can corrupt credit, why wrong-owner totals can match, and why a reset differs from a retained-deployment reorg. Next: [verification and handoff](lesson03-final-verification-and-handoff.md). References: [Python sqlite3](https://docs.python.org/3/library/sqlite3.html) and [Ethereum JSON-RPC](https://ethereum.org/developers/docs/apis/json-rpc/). Use the source-verification/version discipline from Module 00 when modifying dependencies.

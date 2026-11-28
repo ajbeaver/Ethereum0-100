@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "id": "ethereum-0-100",
+  "title": "Ethereum 0–100",
+  "edition": "1",
+  "language": "en",
+  "source_repository": "https://github.com/ajbeaver/Ethereum0-100",
+  "source_verification_date": "2026-11-27",
+  "runtime_baseline": {
+    "foundry": "1.10.1",
+    "solidity": "0.8.30",
+    "evm": "cancun",
+    "python": ">=3.12"
+  },
+  "modules": [
+    {
+      "number": 0,
+      "id": "module00-orientation",
+      "index": "module00-orientation/README.md",
+      "assessment": "module00-orientation/assessment.md",
+      "lessons": [
+        {
+          "id": "0.1",
+          "title": "Follow an intent through Ethereum",
+          "textbook": "module00-orientation/lesson01-architecture-and-trust.md",
+          "exercise": "module00-orientation/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "0.2",
+          "title": "How architectural decisions became today's constraints",
+          "textbook": "module00-orientation/lesson02-architectural-turning-points.md",
+          "exercise": "module00-orientation/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "0.3",
+          "title": "Read a specification and investigate a capability claim",
+          "textbook": "module00-orientation/lesson03-specifications-and-roadmap.md",
+          "exercise": "module00-orientation/exercises/lesson03/lesson03.md"
+        },
+        {
+          "id": "0.4",
+          "title": "Follow decisions and make a useful contribution",
+          "textbook": "module00-orientation/lesson04-governance-and-contribution.md",
+          "exercise": "module00-orientation/exercises/lesson04/lesson04.md"
+        }
+      ]
+    },
+    {
+      "number": 1,
+      "id": "module01-foundations",
+      "index": "module01-foundations/README.md",
+      "assessment": "module01-foundations/assessment.md",
+      "lessons": [
+        {
+          "id": "1.1",
+          "title": "State and accounts",
+          "textbook": "module01-foundations/lesson01-state-and-accounts.md",
+          "exercise": "module01-foundations/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "1.2",
+          "title": "Transactions, gas and uncertain outcomes",
+          "textbook": "module01-foundations/lesson02-transactions-and-gas.md",
+          "exercise": "module01-foundations/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "1.3",
+          "title": "Blocks, canonical history and finality",
+          "textbook": "module01-foundations/lesson03-blocks-and-finality.md",
+          "exercise": "module01-foundations/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "id": "module02-rpc-and-abi",
+      "index": "module02-rpc-and-abi/README.md",
+      "assessment": "module02-rpc-and-abi/assessment.md",
+      "lessons": [
+        {
+          "id": "2.1",
+          "title": "Construct and interpret JSON-RPC requests",
+          "textbook": "module02-rpc-and-abi/lesson01-json-rpc-requests.md",
+          "exercise": "module02-rpc-and-abi/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "2.2",
+          "title": "Simulate an operation without committing it",
+          "textbook": "module02-rpc-and-abi/lesson02-calls-and-simulation.md",
+          "exercise": "module02-rpc-and-abi/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "2.3",
+          "title": "Encode an interface and inspect the bytes",
+          "textbook": "module02-rpc-and-abi/lesson03-abi-and-calldata.md",
+          "exercise": "module02-rpc-and-abi/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "id": "module03-solidity-foundations",
+      "index": "module03-solidity-foundations/README.md",
+      "assessment": "module03-solidity-foundations/assessment.md",
+      "lessons": [
+        {
+          "id": "3.1",
+          "title": "From Solidity source to a deployed account",
+          "textbook": "module03-solidity-foundations/lesson01-contracts-and-deployment.md",
+          "exercise": "module03-solidity-foundations/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "3.2",
+          "title": "Model records and distinguish persistent state from copies",
+          "textbook": "module03-solidity-foundations/lesson02-types-and-storage.md",
+          "exercise": "module03-solidity-foundations/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "3.3",
+          "title": "Enforce authority at the current call boundary",
+          "textbook": "module03-solidity-foundations/lesson03-callers-and-errors.md",
+          "exercise": "module03-solidity-foundations/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "id": "module04-contract-interfaces",
+      "index": "module04-contract-interfaces/README.md",
+      "assessment": "module04-contract-interfaces/assessment.md",
+      "lessons": [
+        {
+          "id": "4.1",
+          "title": "Publish and decode an event interface",
+          "textbook": "module04-contract-interfaces/lesson01-events-and-receipts.md",
+          "exercise": "module04-contract-interfaces/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "4.2",
+          "title": "Receive ETH, yield control and preserve a claim on failure",
+          "textbook": "module04-contract-interfaces/lesson02-payable-calls.md",
+          "exercise": "module04-contract-interfaces/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "4.3",
+          "title": "Specify state, authority and deadline transitions",
+          "textbook": "module04-contract-interfaces/lesson03-state-machines.md",
+          "exercise": "module04-contract-interfaces/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "id": "module05-testing-and-debugging",
+      "index": "module05-testing-and-debugging/README.md",
+      "assessment": "module05-testing-and-debugging/assessment.md",
+      "lessons": [
+        {
+          "id": "5.1",
+          "title": "Build a test that can disagree with your code",
+          "textbook": "module05-testing-and-debugging/lesson01-unit-tests.md",
+          "exercise": "module05-testing-and-debugging/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "5.2",
+          "title": "Trace the failure to the frame that caused it",
+          "textbook": "module05-testing-and-debugging/lesson02-traces-and-revert-data.md",
+          "exercise": "module05-testing-and-debugging/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "5.3",
+          "title": "Test families of inputs and sequences",
+          "textbook": "module05-testing-and-debugging/lesson03-fuzzing-and-invariants.md",
+          "exercise": "module05-testing-and-debugging/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "id": "module06-smart-contract-security",
+      "index": "module06-smart-contract-security/README.md",
+      "assessment": "module06-smart-contract-security/assessment.md",
+      "lessons": [
+        {
+          "id": "6.1",
+          "title": "Trace a callback before defending against it",
+          "textbook": "module06-smart-contract-security/lesson01-reentrancy.md",
+          "exercise": "module06-smart-contract-security/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "6.2",
+          "title": "Authority, progress and transaction ordering",
+          "textbook": "module06-smart-contract-security/lesson02-authorization-and-griefing.md",
+          "exercise": "module06-smart-contract-security/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "6.3",
+          "title": "Keep assets and obligations separate",
+          "textbook": "module06-smart-contract-security/lesson03-accounting-and-review.md",
+          "exercise": "module06-smart-contract-security/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "id": "module07-tokens-and-composition",
+      "index": "module07-tokens-and-composition/README.md",
+      "assessment": "module07-tokens-and-composition/assessment.md",
+      "lessons": [
+        {
+          "id": "7.1",
+          "title": "Read the token ledger and its spending authority",
+          "textbook": "module07-tokens-and-composition/lesson01-erc-20-balances-and-allowances.md",
+          "exercise": "module07-tokens-and-composition/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "7.2",
+          "title": "Unique ownership and receiver callbacks",
+          "textbook": "module07-tokens-and-composition/lesson02-erc-721-ownership-and-callbacks.md",
+          "exercise": "module07-tokens-and-composition/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "7.3",
+          "title": "State what you trust beyond your own code",
+          "textbook": "module07-tokens-and-composition/lesson03-external-dependencies.md",
+          "exercise": "module07-tokens-and-composition/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "id": "module08-off-chain-indexing",
+      "index": "module08-off-chain-indexing/README.md",
+      "assessment": "module08-off-chain-indexing/assessment.md",
+      "lessons": [
+        {
+          "id": "8.1",
+          "title": "From an RPC response to a trustworthy event stream",
+          "textbook": "module08-off-chain-indexing/lesson01-reading-and-decoding-logs.md",
+          "exercise": "module08-off-chain-indexing/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "8.2",
+          "title": "Persist evidence, replay meaning, commit progress",
+          "textbook": "module08-off-chain-indexing/lesson02-persistence-and-replay.md",
+          "exercise": "module08-off-chain-indexing/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "8.3",
+          "title": "Recover a projection when history changes",
+          "textbook": "module08-off-chain-indexing/lesson03-reorg-recovery.md",
+          "exercise": "module08-off-chain-indexing/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "id": "module09-networks-and-operations",
+      "index": "module09-networks-and-operations/README.md",
+      "assessment": "module09-networks-and-operations/assessment.md",
+      "lessons": [
+        {
+          "id": "9.1",
+          "title": "Verify the network, deployment and signing boundary",
+          "textbook": "module09-networks-and-operations/lesson01-network-and-deployment-identity.md",
+          "exercise": "module09-networks-and-operations/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "9.2",
+          "title": "Block production, network roles and rollup settlement",
+          "textbook": "module09-networks-and-operations/lesson02-layer-2-and-bridge-semantics.md",
+          "exercise": "module09-networks-and-operations/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "9.3",
+          "title": "Operate once, reconcile uncertainty, monitor evidence",
+          "textbook": "module09-networks-and-operations/lesson03-transaction-operations.md",
+          "exercise": "module09-networks-and-operations/exercises/lesson03/lesson03.md"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "id": "module10-lab-escrow-capstone",
+      "index": "module10-lab-escrow-capstone/README.md",
+      "assessment": "module10-lab-escrow-capstone/assessment.md",
+      "lessons": [
+        {
+          "id": "10.1",
+          "title": "Specify and build Lab Escrow in reviewable checkpoints",
+          "textbook": "module10-lab-escrow-capstone/lesson01-escrow-contract-specification.md",
+          "exercise": "module10-lab-escrow-capstone/exercises/lesson01/lesson01.md"
+        },
+        {
+          "id": "10.2",
+          "title": "Integrate the event journal, projection and verifier",
+          "textbook": "module10-lab-escrow-capstone/lesson02-indexer-and-reconciliation.md",
+          "exercise": "module10-lab-escrow-capstone/exercises/lesson02/lesson02.md"
+        },
+        {
+          "id": "10.3",
+          "title": "Prove the system's behavior and hand it off",
+          "textbook": "module10-lab-escrow-capstone/lesson03-final-verification-and-handoff.md",
+          "exercise": "module10-lab-escrow-capstone/exercises/lesson03/lesson03.md"
+        }
+      ]
+    }
+  ]
+}

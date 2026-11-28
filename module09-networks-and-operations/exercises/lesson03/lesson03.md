@@ -1,27 +1,25 @@
-# Exercise 9.3 — Transaction operations
+# Exercise 9.3 — Write and exercise an operational runbook
 
-**Textbook:** [Transaction operations](../../lesson03-transaction-operations.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Write and exercise an operational runbook](../../lesson03-transaction-operations.md)
 
-## Part A — Predict
+## Prerequisites and initial state
 
-Your command times out after submitting open, and a later getter shows a new active deposit for the same payer and amount. What additional evidence would help you identify whether the requested transaction created it?
+Complete Lessons 9.1–9.3. Use a new textbook Counter demo and manifest on a disposable local node. No capstone implementation is needed yet.
 
-## Part B — Investigate and build
+## A — Predict
 
-Write `runbook.md` for deploying Counter, verifying the manifest, simulating increment, broadcasting once, and reconciling a missing CLI response using chain evidence. Run a smoke test locally. Include a negative check with a deliberately wrong contract address.
+A command times out after an open-deposit request. A later getter shows a new active deposit with the same amount/payer. Explain what additional transaction/application evidence identifies whether that request created it, and why the matching amount alone is insufficient.
 
-## Part C — Design reasoning
+## B — Runbook and evidence
 
-What is the difference between retrying a receipt lookup and retrying a state-changing transaction?
+Create `runbook.md` covering clean Counter deployment, manifest validation, fixed pre-state, simulation of increment, one broadcast, durable transaction-record capture, receipt/current-block verification and pinned getter reconciliation. Use the methods in §§9.3.1–2 and your own values/paths.
 
-## Submission
+Simulate a missing CLI response honestly by retaining the hash separately then hiding that response from the operator procedure; reconcile through reads without resending. Add negative cases for a wrong contract address and stale manifest after restart. Show no broadcast occurs on guard failure. Repeating a receipt query should be safe; explain why repeating a send with a new nonce is different.
 
-Keep predictions, commands, observed results, and design answers in `lesson03-answers.md`. Include any source files required in Part B.
+Add an alert/decision table for endpoint unavailable, receipt missing, included failure, changed checkpoint, growing index lag and unexpected application state. For each give evidence, impact and next read-only investigation. Where indexer/bridge behavior is not implemented in Counter, label that row a designed policy rather than a performed observation.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+## C — Submit and justify
+
+Save actual commands/output and `lesson03-answers.md` with original predictions and retry reasoning. Explain the difference between locally restoring an application view and changing chain state. Prerequisites: §9.3.1 stages, §9.3.2 Counter demonstration, §9.3.3 no-hash/retry policy, §9.3.4 monitoring and §9.3.5 handoff. Consult installed command help only for syntax differences.
 
 **Status:** Not submitted

@@ -1,27 +1,23 @@
 # Exercise 7.1 — ERC-20 balances and allowances
 
-**Textbook:** [ERC-20 balances and allowances](../../lesson01-erc-20-balances-and-allowances.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [ERC-20 balances and allowances](../../lesson01-erc-20-balances-and-allowances.md)
 
-## Part A — Predict
+## A — Predict
 
-Alice approves Bob for 40, Bob spends 15 sending to Carol, and then Bob tries to spend 30. Predict balances and remaining allowance for a conventional ERC-20 with sufficient Alice balance.
+For a finite-allowance ledger with enough owner balance, Alice approves Bob for 40, Bob sends 15 to Carol, then tries to send 30. Predict balances/authority and which rejected operation must leave state unchanged.
 
-## Part B — Investigate and build
+## B — Implement an independent teaching fixture
 
-Create a local Forge test for a minimal allowance ledger with Alice, Bob, and Carol. Implement balance query, finite approval, and delegated transfer for the exercise. Prove the spender and destination can differ and that an excessive spend leaves balances and allowance unchanged. Save in `test/AllowanceLedger.t.sol`. Document which ERC-20 requirements your teaching fixture omits.
+Create a fresh Forge project and `test/AllowanceLedger.t.sol` containing or importing your own minimal finite-allowance ledger. Implement balance query, owner approval replacement and delegated transfer. You may initialize supply to a specified test owner through a constructor; no public mint policy is required. Prove spender and recipient can differ, excessive spending preserves balances/allowance, and two spenders have independent authority. Extract one requirement from ERC-20 Methods → approve/transferFrom or its return-value note and link it to a test.
 
-## Part C — Design reasoning
+Document omitted standard features and do not label the fixture production-compliant. The textbook's library-based DemoCoin is a reference observation, not a source implementation for this task. Record exact tool/test-library versions and all test commands/results.
 
-What could go wrong if a contract credits a deposit when its token transfer returned false?
+## C — Explain the trust boundary
 
-## Submission
+What can go wrong if a caller grants credit after a token reports false? Explain what SafeERC20 can normalize and which accounting/authority assumptions remain.
 
-Keep predictions, commands, observed results, and design answers in `lesson01-answers.md`. Include any source files required in Part B.
+Prerequisites: 7.1 §1–2 teaches units/roles, §3 setup/testing, §4 return semantics, §5 fixture mechanisms/spec reading. The bounded primary reading is ERC-20 Methods → approve/transferFrom and the return-value note, not the whole token ecosystem. Keep predictions, source notes/results and reasoning in `lesson01-answers.md`.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Completion requires retained predictions, reproducible evidence, justified conclusions and an explanation of discrepancies. No completed student solution is supplied.
 
 **Status:** Not submitted

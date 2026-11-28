@@ -1,6 +1,6 @@
 # Module 05 — Testing and Debugging
 
-**Course:** Ethereum 0–100, Edition 1  
+**Course:** Ethereum 0–100, Edition 1\
 **Prerequisite:** [Contract Interfaces](../module04-contract-interfaces/README.md)
 
 ## Purpose
@@ -11,7 +11,8 @@ Turn execution assumptions into tests. Learn how to isolate actors, compare trac
 
 1. Write isolated Forge tests for success and rejection.
 2. Read a call tree and identify the first relevant failure.
-3. Use fuzz input to check a rule over many examples.
+3. Use bounded fuzz inputs and targeted stateful handlers with independent models.
+4. Distinguish unit/integration scope, counterexamples, coverage and the limits of passing tests.
 
 ## Chapters
 
@@ -32,6 +33,12 @@ Turn execution assumptions into tests. Learn how to isolate actors, compare trac
 ## Lab Escrow connection
 
 Define the tests that will gate Lab Escrow’s release, refund, and withdrawal paths.
+
+## How to work independently
+
+Read each chapter and run its separate textbook demonstration before opening the independent exercise. Record predictions first, retain actual output and explain discrepancies. Keep exercise implementations separate from demonstration projects and preserve earlier coursework. There is no time or answer-length cap. The assessment retains the 100-point scheme and states the prerequisite for each task.
+
+The [coverage and validation report](../docs/coverage-modules05-07.md) maps every exercise/assessment requirement to taught sections and records the local checks. Demonstration source belongs in the textbook; no completed student submissions are supplied.
 
 **Status:** Not started
 

@@ -1,5 +1,7 @@
 # Module 01 instructional audit and improvement plan
 
+Follow-through: the approved Module 00–01 implementation is documented in the [validation and coverage report](modules00-01-validation.md). This audit retains its original baseline findings and pilot-stage review gates as history.
+
 Review date: 2026-11-27. Scope: repository README and setup, all three Module 01 lessons and exercises, module assessment and notes, and [Issue #1](https://github.com/ajbeaver/Ethereum0-100/issues/1). The issue is corroborating learner evidence, not the audit rubric. The tracked Lesson 1.1 answer file was empty; leave learner submissions untouched.
 
 ## Findings and scope decision

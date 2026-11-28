@@ -1,0 +1,17 @@
+name: Course integrity
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  course:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate canonical course and local links
+        run: python3 scripts/check_course.py
+      - name: Check publication input boundaries
+        run: python3 -m unittest discover -s tests -v
+      - name: Check whitespace
+        run: git show --format= --check HEAD

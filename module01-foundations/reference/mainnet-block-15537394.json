@@ -1,0 +1,73 @@
+{
+  "purpose": "Worked mainnet observation subset; provider-reported evidence, not independent consensus verification or an exercise solution.",
+  "retrieved_at_utc": "2026-11-28T02:15:13.708451+00:00",
+  "sources": {
+    "beacon_block": "https://ethereum-beacon-api.publicnode.com/eth/v2/beacon/blocks/4700013",
+    "beacon_header": "https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/headers/4700013",
+    "execution_rpc": "https://ethereum-rpc.publicnode.com",
+    "execution_method": "eth_getBlockByNumber",
+    "execution_params": [
+      "0xed14f2",
+      false
+    ]
+  },
+  "consensus": {
+    "version": "bellatrix",
+    "slot": "4700013",
+    "proposer_index": "347963",
+    "beacon_block_root": "0x810a00400a80cdffc11ffdcf17ac404ac4dba215b95221955a9dfddf163d0b0d",
+    "canonical": true,
+    "execution_optimistic": false,
+    "finalized": true
+  },
+  "payload_summary": {
+    "block_number": "15537394",
+    "block_hash": "0x56a9bb0302da44b8c0b3df540781424684c3af04d0b7a38d72842b762076a664",
+    "parent_hash": "0x55b11b918355b1ef9c5db810302ebad0bf2544255b530cdce90674d5887bb286",
+    "fee_recipient": "0xeee27662c2b8eba3cd936a23f039f3189633e4c8",
+    "gas_limit": "30000000",
+    "gas_used": "29983006",
+    "base_fee_per_gas": "48811794595",
+    "timestamp": "1663224179"
+  },
+  "execution": {
+    "number": "0xed14f2",
+    "hash": "0x56a9bb0302da44b8c0b3df540781424684c3af04d0b7a38d72842b762076a664",
+    "parentHash": "0x55b11b918355b1ef9c5db810302ebad0bf2544255b530cdce90674d5887bb286",
+    "miner": "0xeee27662c2b8eba3cd936a23f039f3189633e4c8",
+    "gasLimit": "0x1c9c380",
+    "gasUsed": "0x1c9811e",
+    "baseFeePerGas": "0xb5d68e0a3",
+    "timestamp": "0x6322c973",
+    "stateRoot": "0x40c07091e16263270f3579385090fea02dd5f061ba6750228fcc082ff762fda7",
+    "receiptsRoot": "0x928073fb98ce316265ea35d95ab7e2e1206cecd85242eb841dbbcc4f568fca4b",
+    "transactionsRoot": "0x1ea1746468686159ce730c1cc49a886721244e5d1fa9a06d6d4196b6f013c82c"
+  },
+  "transaction_count": 80,
+  "ordered_first_three_transaction_hashes": [
+    "0x5ad934ee3bf2f8938d8518a3b978e81f178eaa21824ee52fef83338f786e7b59",
+    "0xcf92f67b37495b4149a522da5dce665cddd1c183c79ba1e870564f77ffaabbca",
+    "0x714b934c3dad0f28fbc9d0438312a3801ab863480b98be4548f36a436cf270b5"
+  ],
+  "first_three_receipts": [
+    {
+      "transactionHash": "0x5ad934ee3bf2f8938d8518a3b978e81f178eaa21824ee52fef83338f786e7b59",
+      "result": null,
+      "interpretation": "No historical receipt supplied by this endpoint"
+    },
+    {
+      "transactionHash": "0xcf92f67b37495b4149a522da5dce665cddd1c183c79ba1e870564f77ffaabbca",
+      "result": null,
+      "interpretation": "No historical receipt supplied by this endpoint"
+    },
+    {
+      "transactionHash": "0x714b934c3dad0f28fbc9d0438312a3801ab863480b98be4548f36a436cf270b5",
+      "result": null,
+      "interpretation": "No historical receipt supplied by this endpoint"
+    }
+  ],
+  "finalized_execution_reference_at_capture": {
+    "number": "0x19484f8",
+    "hash": "0x48535b8f59431ef0a6f4cb50c0b07c6e60d329a93f0063727bc37fce6c31fc85"
+  }
+}

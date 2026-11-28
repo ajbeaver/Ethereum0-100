@@ -1,67 +1,119 @@
-# Lesson 3.2 — Types and storage
+# Lesson 3.2 — Model records and distinguish persistent state from copies
 
-**Course:** Ethereum 0–100, Edition 1  
-**Module:** [03 — Solidity Foundations](README.md)  
-**Estimated study time:** 30–50 minutes
+**Module:** [03 — Solidity Foundations](README.md)\
+**Prerequisites:** [Lesson 3.1](lesson01-contracts-and-deployment.md), including creating/building a new project and deploying a constructor. No Python object-model analogy is required.
 
-## Learning objectives
+## Outcomes
 
-1. Choose value and reference types for on-chain records.
-2. Predict the behavior of a mapping’s default entry.
-3. Distinguish storage references from memory copies.
+Choose types for a record, distinguish missing data from legitimate zero values, reason about storage references and memory copies, and observe that a successful computation can leave persistent state unchanged.
 
-## 3.2.1 — Model the record
+## 3.2.1 — Types express the allowed domain
 
-Solidity has fixed-width integers, addresses, booleans, structs, enums, arrays, and mappings. Use integer wei for ETH amounts. Ordinary arithmetic in Solidity 0.8 checks overflow and underflow. A deliberate `unchecked` block disables those checks for its arithmetic. A narrower integer type also requires attention to explicit conversion, which can discard high bits.
+A `uint256` represents a nonnegative integer; `bool` is true/false; `address` identifies an account. A **struct** groups named fields into one record. An **enum** supplies named alternatives represented by integer ordinals starting at zero. A **mapping** associates keys with values. Its keys are not automatically enumerable and it has no built-in length or “all keys” iterator.
+
+Ordinary Solidity 0.8 arithmetic checks overflow/underflow. `uint8` supports 0–255, while `uint256` supports much larger values. Checked arithmetic does not make every conversion safe: narrowing `uint256` to a smaller width can discard high bits. Validate the supported range before a narrowing conversion. Do not choose a tiny amount type merely because classroom examples are small.
+
+An unwritten mapping key reads as the value type's default: zero for integers, false for booleans, zero address for addresses, and zero-valued fields for a struct. It does not throw a “missing key” exception. A default zero can mean “never created” or a legitimate saved zero unless the application distinguishes them.
+
+## 3.2.2 — A complete record demonstration
+
+Create a new `record-demo` project using §3.1.2's layout and configuration. Write `src/RecordDemo.sol`:
 
 ```solidity
-enum Status { Missing, Active, Settled }
-struct Entry {
-    uint256 amount;
-    Status status;
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.30;
+
+contract RecordDemo {
+    enum Status { Missing, Open, Closed }
+    struct Entry {
+        uint256 amount;
+        Status status;
+    }
+    mapping(uint256 => Entry) internal entries;
+
+    error Exists(uint256 id);
+    error NotOpen(uint256 id);
+
+    function add(uint256 id, uint256 amount) external {
+        if (entries[id].status != Status.Missing) revert Exists(id);
+        entries[id] = Entry(amount, Status.Open);
+    }
+
+    function inspect(uint256 id) external view returns (uint256 amount, Status status) {
+        Entry storage item = entries[id];
+        return (item.amount, item.status);
+    }
+
+    function previewAndBump(uint256 id) external returns (uint256 preview) {
+        Entry storage live = entries[id];
+        if (live.status != Status.Open) revert NotOpen(id);
+        Entry memory copy = live;
+        copy.amount += 5;
+        live.amount += 2;
+        return copy.amount;
+    }
+
+    function close(uint256 id) external {
+        if (entries[id].status != Status.Open) revert NotOpen(id);
+        entries[id].status = Status.Closed;
+    }
+
+    function echo(string calldata text) external pure returns (string memory) {
+        return text;
+    }
 }
-mapping(uint256 => Entry) internal entries;
 ```
 
-A mapping conceptually returns a default value for an unwritten key. For `Entry`, this is amount zero and status `Missing`, because the first enum member is zero. ## 3.2.2 — Defaults must have an application meaning
+This is a local semantics fixture, not an access-controlled ledger. Anyone can add/bump/close a record; real authority is taught next. No ETH is accepted or owed. The example is deliberately different from the exercise's value/existence record and read-only plus-one preview.
 
-For a missing ID, the mapping returns the default struct values; it does not raise an exception saying “no such deposit.” Reserving enum value zero as `Missing` lets application code distinguish absent records from active ones. An amount of zero alone would be ambiguous if zero were otherwise a valid application value.
+`mapping(uint256 => Entry)` says both key and value types. `internal` keeps the mapping accessible in contract code without generating an external getter; `inspect` defines a controlled read interface instead. `Entry(amount, Status.Open)` constructs a struct value. The existence check prevents overwriting a created record, including one whose amount is zero. Closing preserves the record's amount and status history rather than resetting it to default.
 
-Mapping lookup also does not tell you which keys were ever written. A sequential ID scheme can support bounded discovery, while creation events support off-chain history. Neither requires adding an unbounded loop to every state-changing function.
+`error` declares a structured failure type; `revert Exists(id)` aborts that call with encoded diagnostic data. The next lesson develops authorization/error reasoning. For now, the predicate enforces the rule; the error merely communicates why it rejected.
 
-### Integer widths express a domain
+## 3.2.3 — Data locations describe where the record lives
 
-An unsigned `uint8` holds 0 through 255; `uint256` admits a much larger range. Checked arithmetic prevents an ordinary overflow from silently wrapping, but explicit narrowing is a different operation. Converting a value to a smaller unsigned width can discard high bits, so validate before converting when preservation matters.
+**Storage** persists in the contract account across transactions. `Entry storage live = entries[id]` makes a local reference to that persistent entry. Assigning `live.amount` writes through the reference. **Memory** is temporary data for the current execution. `Entry memory copy = live` copies the fields; changing `copy.amount` does not update the mapping.
 
-For escrow amounts, use integer wei and avoid a narrow type selected only because a classroom example is small. The model should express the real supported amount domain. Later, the indexer must preserve that domain too: a correct Solidity amount can exceed SQLite's signed 64-bit integer range.
+For an existing amount 10, `copy.amount += 5` produces a memory amount 15; `live.amount += 2` leaves persistent amount 12 after successful committed execution. Returning the memory amount does not copy it back. Both steps can execute successfully while referring to different objects.
 
-## 3.2.2 — Storage references and memory copies
+**Calldata** is the read-only input area for external calls. The `echo` example accepts a string there and returns a memory string. Its `pure` modifier says it does not read or modify contract state; `view` permits state reads but not state modification through ordinary Solidity rules. Modifiers are compiler-enforced interface constraints, not proof that an arbitrary endpoint or target is honest. Ordinary public state remains externally observable regardless of `internal`/`private` source visibility.
 
-Inside a function, `Entry storage live = entries[id];` creates a reference to persistent state. A write to `live.amount` updates that entry. `Entry memory copy = entries[id];` copies the struct for temporary use. A write to `copy.amount` affects only that memory object. Read-only external inputs for reference types can often use `calldata`.
+A value type assignment such as `uint256 a = b` copies the value. Reference-type assignment requires location reasoning. Arrays, strings and structs can involve storage/memory/calldata; a mapping itself is storage-only. Do not guess behavior from familiar variable names such as `copy`: the declared location determines it.
 
-```solidity
-Entry storage live = entries[id];
-Entry memory preview = live;
-preview.amount += 5;
-live.amount += 2;
+## 3.2.4 — Observe defaults, simulation and persistence
+
+Build and deploy `RecordDemo` using Lesson 3.1's command, then set `BOOK` to the actual deployed address:
+
+```bash
+cast call --rpc-url "$RPC_URL" "$BOOK" 'inspect(uint256)(uint256,uint8)' 91
+cast send --rpc-url "$RPC_URL" --from "$ALICE" --unlocked \
+  "$BOOK" 'add(uint256,uint256)' 4 10
+cast call --rpc-url "$RPC_URL" "$BOOK" 'inspect(uint256)(uint256,uint8)' 4
+cast call --rpc-url "$RPC_URL" "$BOOK" 'previewAndBump(uint256)(uint256)' 4
+cast call --rpc-url "$RPC_URL" "$BOOK" 'inspect(uint256)(uint256,uint8)' 4
+cast send --rpc-url "$RPC_URL" --from "$ALICE" --unlocked \
+  "$BOOK" 'previewAndBump(uint256)' 4
+cast call --rpc-url "$RPC_URL" "$BOOK" 'inspect(uint256)(uint256,uint8)' 4
 ```
 
-For an initial amount of 10, the preview holds 15 and the mapping holds 12. The semantics resemble parts of Python’s aliasing model, with explicit data locations and persistent state shared across transactions.
+Expect missing ID 91 to return amount 0/status 0, ID 4 after add to return 10/status 1, and the simulation to return 15 without changing the saved 10. After the real send, inspect returns 12/status 1. A transaction receipt does not ordinarily expose a Solidity return value; the simulated 15 and the persisted 12 answer different questions.
 
-A **value type**, such as `uint256`, normally supplies a copied value when assigned. A **reference type**, such as a struct or array, also requires reasoning about data location: the storage-reference and memory-copy behavior shown above is part of its assignment semantics. `calldata` is the read-only input area for an external call’s arguments.
+Close ID 4 with `close(uint256)` and inspect again: status becomes 2 while amount stays 12. Add a different ID with amount zero and compare it with missing ID 91. Their amounts match, but their statuses differ. Predict those outputs before running them, then retain receipts/getters to verify the schema rather than assuming zero implies absence.
 
-A function that computes only a preview and forgets to assign it to storage may run successfully while retaining the old state. A successful receipt alone would not expose that mistake; inspect the stored amount.
+The ABI represents this small enum as `uint8` at the external boundary; naming the enum in an ad hoc Cast signature is unnecessary. The returned ordinal is meaningful only with the enum order from this contract's source.
 
-The fragment belongs inside a function in a contract declaring `Entry` and `entries`; it is not a standalone Solidity file. Its assumed initial amount of 10 must be established by that contract's setup before comparing results. Treat these assumptions as part of the example rather than expecting an unwritten mapping key to begin at 10.
+## 3.2.5 — From records to accountable obligations
 
-## Self-review
+Lab Escrow needs an explicit Missing state because a mapping's default fields cannot represent an active zero-valued deposit safely. It also needs records retained after settlement so an indexer and operator can distinguish terminal history from absence. Creation events can enumerate IDs offchain; an increasing ID scheme can aid bounded lookup. Neither justifies looping over all history in each payment operation.
 
-Why does changing a memory preview not update a mapping? What additional rule makes a default mapping record recognizable as missing?
+The eventual Python/SQLite indexer must preserve the amount domain. A uint256 value can exceed a signed 64-bit SQL integer; choosing an appropriate representation is part of end-to-end correctness. You do not need SQLite yet to see why a type choice crosses component boundaries.
 
-## Practice
+## Checks and troubleshooting
 
-Work through the [exercise specification](exercises/lesson02/lesson02.md). Continue with the next chapter in the [module index](README.md) after reviewing your work.
+Explain why an unwritten mapping returns a record-shaped default, why zero alone is ambiguous, and which assignment writes through to persistent state. Predict the result of calling versus sending `previewAndBump`. Explain why a getter does not enumerate mapping keys.
 
-## Further reading
+If a preview unexpectedly changed state, check whether you sent a transaction rather than simulated and which field uses `storage`. If a stored update disappeared, inspect receipt success and whether you changed only memory. If an enum output looks numeric, interpret it using the declaration's order. If a copy causes a compiler error, check the data location and whether the type can exist there.
 
-- [Solidity types and data locations](https://docs.soliditylang.org/en/latest/types.html)
+The [Solidity 0.8.30 types and data-location documentation](https://docs.soliditylang.org/en/v0.8.30/types.html) is the authoritative lookup for assignment semantics. Read the subsection for the relevant location/type rather than importing a Python aliasing rule. Source checked 2026-11-27.
+
+**Next:** [Exercise 3.2](exercises/lesson02/lesson02.md), then [Callers and errors](lesson03-callers-and-errors.md).

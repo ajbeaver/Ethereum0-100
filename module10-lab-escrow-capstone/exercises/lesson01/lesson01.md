@@ -1,27 +1,23 @@
-# Exercise 10.1 — Escrow contract specification
+# Exercise 10.1 — Implement the contract from the specification
 
-**Textbook:** [Escrow contract specification](../../lesson01-escrow-contract-specification.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Implement the contract from the specification](../../lesson01-escrow-contract-specification.md)
 
-## Part A — Predict
+## Prerequisites and project boundary
 
-Alice opens 9 wei for Bob, releases it, and Bob attempts withdrawal to a rejecting recipient. Trace the status, active principal, unpaid total, Bob’s credit, and contract balance after each step.
+Complete Modules 03–09 and Lesson 10.1 checkpoints A–D. Create a new capstone Foundry project; do not overwrite earlier coursework. Pin the taught compiler/target/test dependency and keep local-only accounts. No complete contract implementation is provided.
 
-## Part B — Investigate and build
+## A — Predict independently
 
-Write the contract from the interface and event requirements. Add tests for a successful release and refund, boundary timestamps, invalid open inputs, a wrong caller, and repeated settlement. Save the interface and authority matrix in `design.md`.
+Alice opens 9 wei for Bob, releases before the deadline, and Bob attempts withdrawal to a rejecting recipient. Trace record state, active principal, unpaid total, owner credit, vault balance and surviving events after each operation. Keep predictions before running tests.
 
-## Part C — Design reasoning
+## B — Implement in checkpoints
 
-Which effects must be complete before the recipient receives control? Why does event ordering matter to the indexer?
+Write `src/LabEscrow.sol` from the exact method, state, precondition and event tables in Lesson 10.1. Publish getter ABI signatures, error semantics, authority matrix and callback policy in `design.md` before indexer integration. Preserve native-ETH scope, historical records, ID progression, no global admin/upgrade/history loop and no receive function.
 
-## Submission
+Add tests for successful open/release/refund/withdrawal, exact deadline, invalid inputs, wrong caller, missing IDs, repeated settlement, zero credit/recipient, alternate recipient, failed payout rollback and nested withdrawal protection. Assert unchanged state on rejection, per-owner accounting and aggregate solvency. Decode event schemas/order and demonstrate no surviving log from a reverted path. Use an honest user's separate funds in the callback fixture.
 
-Keep predictions, commands, observed results, and design answers in `lesson01-answers.md`. Include any source files required in Part B.
+## C — Explain the boundary
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Which effects and event must be complete before recipient control? Which callback paths are permitted and why? How could an aggregate total pass while ownership is wrong? Save source/tests/config plus `lesson01-answers.md` with predictions, commands/output and reasoning. Prerequisites: §10.1.1 transition rules, §10.1.2 ledger, §10.1.3 call boundary, §10.1.4 events and §10.1.5 checkpoint/testing method, supported by Modules 04–06.
 
 **Status:** Not submitted

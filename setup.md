@@ -1,12 +1,12 @@
 # Local setup — Ethereum 0–100
 
-Start here to install the tools, even if Ethereum development is new to you. Use macOS or Linux directly, or Ubuntu through WSL on Windows. Commands in this course use Bash-compatible shell syntax; macOS's default zsh also supports the examples.
+Complete [Module 00 — Orientation](module00-orientation/README.md) first; it requires no installed Ethereum tools. Then use this guide to install the tools, even if Ethereum development is new to you. Use macOS or Linux directly, or Ubuntu through WSL on Windows. Commands in this course use Bash-compatible shell syntax; macOS's default zsh also supports the examples.
 
 You need an internet connection for installation and the first compiler/library downloads. The labs run on your own computer with free tools and local test ETH. You do not need a wallet, exchange account, paid RPC service, or real ETH.
 
 **Course network:** local Anvil, chain ID 31337.
 
-**Solidity examples:** compiler 0.8.30, with a Cancun EVM target.
+**Solidity examples:** compiler 0.8.30, with a Cancun EVM target. Anvil is pinned to Cancun for repeatable core execution experiments; this is a compatibility baseline rather than the current mainnet feature set. Lesson 1.3 names manual-mining starting conditions separately.
 
 **Python:** 3.12 or newer for the later indexing labs.
 
@@ -113,7 +113,7 @@ If you already have the course, enter its existing folder instead of cloning ano
 Open **Terminal A** (Ubuntu on Windows) and run:
 
 ```bash
-anvil --host 127.0.0.1 --port 8545 --chain-id 31337
+anvil --host 127.0.0.1 --port 8545 --chain-id 31337 --hardfork cancun
 ```
 
 Leave it running. Anvil prints addresses and private keys for its prefunded development accounts. These are publicly known disposable accounts: use them only with this local node. Do not fund them on a public network.
@@ -145,7 +145,7 @@ If Cast cannot connect, confirm Terminal A is still running and both terminals u
 
 In Terminal A, press **Ctrl-C** to stop Anvil, then run the node command again. With these commands, restarting starts fresh chain state: old deployments and transaction hashes no longer describe the new run. Repeat Terminal B's chain/account checks and record new deployment evidence. The lesson specifies when to reset and when to retain state.
 
-You are ready for [Lesson 1.1](module01-foundations/lesson01-state-and-accounts.md).
+After completing Module 00 and these checks, you are ready for [Module 01](module01-foundations/README.md) and [Lesson 1.1](module01-foundations/lesson01-state-and-accounts.md).
 
 ## References
 

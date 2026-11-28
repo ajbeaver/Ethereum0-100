@@ -1,27 +1,23 @@
 # Exercise 6.1 — Reentrancy
 
-**Textbook:** [Reentrancy](../../lesson01-reentrancy.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Reentrancy](../../lesson01-reentrancy.md)
 
-## Part A — Predict
+## A — Predict
 
-Assume attacker credit is 1 ETH and the contract holds 3 ETH. Predict the effects of a single successful nested withdrawal when the outer function clears credit only after calling the recipient.
+An attacker's recorded credit is 1 ETH, and a vault holds 3 ETH including an honest user's funds. Predict assets and claims after one successful nested withdrawal if credit is cleared only after delivery. Distinguish nested execution from two concurrent transactions.
 
-## Part B — Investigate and build
+## B — Reproduce and repair independently
 
-In a new local Forge project, create a deliberately vulnerable two-depositor vault and a one-callback test receiver. Demonstrate double payment in a test, then move effects before interaction. Keep the two versions isolated and assert the fixed version pays exactly one credit.
+Create a fresh local Forge project with a deliberately vulnerable two-depositor credit vault and a one-callback receiver. Specify deposit/credit/withdraw operations yourself using the previously taught mechanisms. Demonstrate duplicate payment with enough honest funds to expose it. Then create a separate corrected version using effects before interaction and an explicit nested-withdrawal policy. Assert one legitimate payment, consistent liabilities and preservation of the honest user's claim. Verify a nonattacking contract recipient still receives funds and a rejecting recipient does not lose credit.
 
-## Part C — Design reasoning
+Keep versions isolated and label their intended behavior. Save tests under `test/`; include the focused trace identifying stale state and callback order. Do not submit or deploy the vulnerable fixture to a public network. The single-claim RefundDemo is an analogous textbook example, not your multi-user exercise implementation.
 
-If a guarded withdrawal calls an untrusted receiver, which other public functions would you review for shared-state hazards?
+## C — Review the shared state
 
-## Submission
+List other exposed functions you would inspect during the payment callback and explain what state must already be consistent. Why does a guard on one entry point not establish all those properties?
 
-Keep predictions, commands, observed results, and design answers in `lesson01-answers.md`. Include any source files required in Part B.
+Prerequisites: 6.1 §1–2 teaches threat/attack mechanics and trace; §3–4 teaches repair, guards and callback-wide invariants; §5 and Module05 teach fixture troubleshooting/tests. Save predictions, commands, results and reasoning in `lesson01-answers.md`.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+Completion requires retained predictions, reproducible evidence, justified conclusions and an explanation of discrepancies. No completed student solution is supplied.
 
 **Status:** Not submitted

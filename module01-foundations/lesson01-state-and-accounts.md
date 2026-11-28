@@ -1,12 +1,12 @@
 # Lesson 1.1 — State and accounts
 
-**Course:** Ethereum 0–100, Edition 1  
-**Module:** [01 — Foundations](README.md)  
+**Course:** Ethereum 0–100, Edition 1\
+**Module:** [01 — Foundations](README.md)\
 **Study time:** Allow multiple sittings; understanding and reproducible evidence matter more than speed.
 
 ## Prerequisites
 
-Complete [Local setup](../setup.md), including version checks and a running loopback Anvil node. Be able to set shell variables and copy terminal output into a text file. No cryptography, Solidity, or deployment experience is assumed. All commands here are public reads; no private key is needed.
+Complete [Module 00](../module00-orientation/README.md) and [Local setup](../setup.md), including version checks and a running loopback Anvil node. Be able to set shell variables and copy terminal output into a text file. No cryptography, Solidity, or deployment experience is assumed. All commands here are public reads; no private key is needed.
 
 ## Learning objectives
 
@@ -30,7 +30,7 @@ The word **decentralized** describes how a network's participants validate and a
 
 Think of a block as a batch of transactions executed in a definite order. Starting with the parent block’s resulting state, execution applies each transaction in sequence. An ETH transfer changes the sender’s and recipient’s balances. It also consumes a sender nonce and charges an execution fee. A smart contract call can additionally change persistent storage.
 
-An account can have a balance, nonce, code, and storage. **Balance** counts native ETH in wei. For a plain sender, the **nonce** counts transactions sent and orders its next transaction; Lesson 1.2 develops this mechanism. **Code** means the executable bytes (bytecode) associated with the account. **Storage** is persistent contract data, retained between executions, such as deposit records. A **fee** pays for execution resources, rather than transferring value to the intended recipient. In this course, an externally owned account (EOA) is a plain key-controlled account used to authorize transactions. A conventional contract account has deployed code that executes when called. More advanced account designs exist, but the local labs use this deliberately small account model.
+An account can have a balance, nonce, code, and storage. **Balance** counts native ETH in wei. For a plain sender, the **nonce** counts transactions sent and orders its next transaction; Lesson 1.2 develops this mechanism. **Code** means the executable bytes (bytecode) associated with the account. **Storage** is persistent contract data, retained between executions, such as deposit records. A **fee** pays for execution resources, rather than transferring value to the intended recipient. In this course, an externally owned account (EOA) is a plain key-controlled account used to authorize transactions. A conventional contract account has deployed code that executes when called. Production Ethereum also supports EIP-7702 code delegation for EOAs, and contract wallets can authorize actions through program logic. Therefore, having an EOA key does not universally imply empty code. The local labs use plain undelegated accounts; they do not teach delegation signing yet. See [programmable-account context](../module00-orientation/lesson02-architectural-turning-points.md).
 
 ## 1.1.3 — Keys, addresses, wallets, and signing
 
@@ -145,7 +145,7 @@ Use `cast balance --help`, `cast code --help`, and `cast block --help` to inspec
 
 A deployment record (often called a manifest) helps another person locate and verify a deployment. A useful record associates its network context, contract address, creation transaction, and inclusion block evidence. A label such as “local escrow” is convenient for humans but is insufficient to retrieve code. On a reset local node even an old chain ID and address can look plausible while the old deployment is gone. Verification therefore needs current observations as well as saved identifiers. Module 09 develops operational identity checks.
 
-The pilot exercise asks you to design an account-observation handoff instead. This uses things you can already inspect, while reserving deployment-specific evidence collection for the deployment lessons.
+The exercise asks you to design an account-observation handoff. This uses things you can already inspect, while reserving deployment-specific evidence collection for the deployment lessons.
 
 ## 1.1.8 — Lab Escrow connection
 
@@ -164,7 +164,7 @@ Explain why a contract does not refund itself merely because its stored deadline
 
 ## Practice
 
-Work through the [exercise specification](exercises/lesson01/lesson01.md). Continue with the next chapter in the [module index](README.md) after reviewing your work.
+Work through the [exercise specification](exercises/lesson01/lesson01.md). After reviewing your work, continue to [Lesson 1.2 — Transactions and gas](lesson02-transactions-and-gas.md), or return to the [module index](README.md).
 
 ## Further reading
 

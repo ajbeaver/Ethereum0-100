@@ -1,120 +1,58 @@
-# Module 06 — Final Assessment
+# Module 06 — Final assessment
 
-**Scope:** Lessons 6.1–6.3  
-**Total:** 100 points
+**Scope:** Lessons 6.1–6.3 and their exercises. **Total:** 100 points.
 
-Complete all three lessons first. Record predictions before running experiments. Keep written work in `assessment-answers.md` and put each assignment's code or evidence in its specified file or folder.
+Use a new disposable local project for each independent assignment, preserving earlier coursework. Complete the lessons/exercises first. Keep predictions, reasoning, source/tool revisions and commands/results in `assessment-answers.md`; store source/tests in the named assignment folders. No public transactions, live exploits or upstream posts are required. There is no arbitrary answer-length limit.
 
-## Part A — Knowledge assessment (30 points)
+## A — Explain the mechanisms (30 points)
 
-Choose one answer per question. Each question is worth 3 points.
+Answer ten questions. Each earns 1 point for a correct distinction and 2 for a justified mechanism/evidence limit; a bare term earns at most 1. These are new explanations, not a request to paste the textbook.
 
-**1.** When does a reentrant callback execute?
+1. When does a reentrant callback execute relative to the original call? Prerequisite: 6.1 §1–2.
+2. How does CEI change what a callback observes, and what does rollback restore? Prerequisite: 6.1 §3.
+3. Why does an attack fixture need enough assets beyond the attacker's own claim? Prerequisite: 6.1 §2.
+4. Why can tx.origin authorization mistake a relay interaction for authority? Prerequisite: 6.2 §2.
+5. How can one reverting recipient block a global push-payment operation? Prerequisite: 6.2 §3.
+6. How do caller-owned credits and recipient selection isolate failure? Prerequisite: 6.2 §3.
+7. How do B, A and C change during open, settlement and successful withdrawal? Prerequisite: 6.3 §1–2.
+8. Why can a correct aggregate hide wrong-owner or repeated-credit defects? Prerequisite: 6.3 §3.
+9. How does unsolicited ETH affect solvency and recognized obligations? Prerequisite: 6.3 §1–2/4.
+10. How do cross-user transaction ordering and nested callback execution differ? Prerequisite: 6.2 §4 and 6.1 §1.
 
-A. In the next block only  
-B. Before the original external call returns  
-C. After finality  
-D. During compilation  
+## B — Independent practice (50 points)
 
-**2.** Which order gives a callback the already-updated credit?
+### B1 — Cross-function callback review (10 points)
 
-A. Interactions, checks, effects  
-B. Effects after interactions  
-C. Checks, effects, interactions  
-D. Calls before all checks  
+In `assignment01/`, independently extend a small two-user credit fixture with two public withdrawal wrappers sharing the same internal accounting. Specify their common nested-entry policy. Build a receiver attempting one callback through the other wrapper, and prove exactly one permitted payment and preserved honest-user credit. Include a normal contract-recipient success case. Prerequisites: 6.1 §2–5; Module 05 test/trace controls. Do not copy a full capstone implementation.
 
-**3.** Why fund the vault with an honest deposit in the attack test?
+### B2 — Authority and failure isolation (15 points)
 
-A. To demonstrate an available balance can cover a duplicate payment  
-B. To sign as the attacker  
-C. To prevent nested calls  
-D. To change the ABI  
+In `assignment02/`, arrange two owners with credits and one rejecting recipient. Prove failed delivery preserves the first owner's claim, the other owner can still withdraw, and neither can direct the other's credit. Retain an action/role matrix, exact rejection data and post-state assertions. Prerequisites: 6.2 §1–3/5 and 5.2 recovery tests.
 
-**4.** What does `tx.origin` identify?
+### B3 — Independent accounting review (25 points)
 
-A. The immediate caller  
-B. The original transaction sender  
-C. The recipient of the current call  
-D. The target deployer  
+In `assignment03/`, review a separate copy of your two-user ledger from Exercise 6.3, or recreate that exercise's explicitly stated small fixture if missing. Build an expected transition table for active deposits, release/refund credits, withdrawals, failure and an unsolicited balance increase. Test correct claimant, per-user values and aggregate solvency after every step. Include a separate faulty variant missing one accounting effect and show your test detects it; retain the failed mutant result and corrected result. Submit a bounded finding/report and remaining assumptions, kept local. Prerequisites: 6.3 §1–6 and 5.3 model/mutation methods.
 
-**5.** What can block an all-or-nothing push payout?
+## C — Applied design reasoning (20 points)
 
-A. One reverting recipient  
-B. A successful balance query  
-C. A receipt event filter  
-D. Using sequential IDs  
+1. Why can happy-path solvency tests miss a callback theft? Explain the attacker preconditions and an independent observation that exposes loss.
+2. How does a role-by-action/state matrix reveal an authorization hole? Include a liveness or ordering condition and describe a responsible reporting path.
 
-**6.** Which design limits the effects of a single user’s failed withdrawal?
+Each design answer is worth 10 points: 6 for an accurate model and 4 for applying it to the scenario, with explicit assumptions.
 
-A. One global loop  
-B. One shared credit  
-C. Per-user credit and withdrawal  
-D. Retrying from a different signer with no checks  
-
-**7.** What happens to total liabilities during successful settlement?
-
-A. They double  
-B. They decrease by the full deposit  
-C. They stay constant while changing category  
-D. They are determined by gas used  
-
-**8.** What happens to credit when payout failure is propagated as a revert?
-
-A. It is restored  
-B. It disappears  
-C. It transfers to the block proposer  
-D. It turns into calldata  
-
-**9.** What does unsolicited ETH normally increase?
-
-A. Per-user credit  
-B. Active principal  
-C. Contract balance without a matching liability  
-D. A previous transaction’s value  
-
-**10.** Which report lets another engineer verify a finding?
-
-A. A severity word alone  
-B. Preconditions, calls, expected and observed effects  
-C. A screenshot of source only  
-D. The compiler’s name  
-
-## Part B — Independent practice (50 points)
-
-### Assignment 1 — Reentrancy (10 points)
-
-In `assignment01/`, test a malicious receiver that attempts withdrawal twice through two different public wrappers. Share the withdrawal logic and demonstrate a single payment and an unchanged second user’s credit.
-
-### Assignment 2 — Authorization and griefing (15 points)
-
-In `assignment02/`, create a local credit fixture with two recipients, one rejecting ETH. Prove the other user can withdraw even after the failed withdrawal and that neither can direct the other’s credit.
-
-### Assignment 3 — Accounting and review (25 points)
-
-In `assignment03/`, review your SharedCredits implementation. Submit a table of liabilities before and after a sequence involving two users and a failing payout, plus tests for correct payee, correct totals, and preservation of credit on failure. Use a deliberately faulty variant to show one test can detect a regression.
-
-## Part C — Design reasoning (20 points)
-
-Answer in your own words. Each question is worth 10 points.
-
-1. Why can a vault appear solvent in happy-path tests and still be exploitable through a callback?
-2. How does a role-by-action matrix reveal an authorization hole that line-by-line reading can miss?
-
-## Grading
+## Grading and remediation
 
 | Component | Points |
 |---|---:|
-| Knowledge assessment | 30 |
-| Assignment 1 | 10 |
-| Assignment 2 | 15 |
-| Assignment 3 | 25 |
-| Design reasoning | 20 |
-| **Total** | **100** |
+| Knowledge |30|
+| B1 |10|
+| B2 |15|
+| B3 |25|
+| Design reasoning |20|
+| Total |100|
 
-For each practical assignment, award 60% for satisfying the requirements, 30% for reproducible evidence, and 10% for clarity. For each design answer, award 6 points for a correct model and 4 for applying it to the scenario.
+For each practical assignment, retain the course's 60% requirements, 30% reproducible evidence, 10% clarity weighting. Requirements include the stated positive and negative cases and meaningful state assertions; evidence includes versions, starting state, actual commands/output and discrepancy interpretation. A claimed check without output does not earn evidence credit. Correctly diagnosing a failed run can earn reasoning credit but cannot replace the required successful behavior demonstration.
 
-**90–100:** Mastered  
-**75–89:** Passed, with targeted review  
-**Below 75:** Repeat the relevant lessons and reassess
+90–100: mastered. 75–89: passed with targeted revision. Below 75: revisit the named prerequisite and repeat the relevant task. Regardless of total, correct dangerous category errors such as treating any revert as authorization proof, zero useful fuzz actions as coverage, a library interface as honest accounting, or local tests as a production security audit. Do not submit real keys or publicly publish exploit details.
 
 **Status:** Not submitted

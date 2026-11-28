@@ -1,27 +1,25 @@
 # Exercise 3.1 — Contracts and deployment
 
-**Textbook:** [Contracts and deployment](../../lesson01-contracts-and-deployment.md)  
-**Estimated time:** 25–45 minutes
+**Textbook:** [Contracts and deployment](../../lesson01-contracts-and-deployment.md)
 
-## Part A — Predict
+## Readiness and starting state
 
-If you deploy Counter twice with initial values 7 and 20, predict both getter results after incrementing only the second deployment. Predict whether their runtime code differs.
+Complete Lesson 3.1 and Module 02. Use a new independent project directory; never overwrite `counter-demo` or existing coursework. Standard compiler 0.8.30/Cancun configuration and fresh loopback Anvil apply.
 
-## Part B — Investigate and build
+## A — Predict
 
-Create `src/Meter.sol` in a new project. Give it a constructor that initializes a public unsigned reading and an external function that increases it by an unsigned delta. Deploy two instances and demonstrate independent storage with calls and receipts. Include the Foundry configuration.
+Two Counter instances begin at 7 and 20; only the second is incremented. Predict getters and whether runtime bytes necessarily differ. State the simple-storage-constructor assumption rather than generalizing to immutable-bearing code.
 
-## Part C — Design reasoning
+## B — Implement a new interface
 
-Which pieces of information would let someone else reproduce a deployment and distinguish it from a second instance of the same source?
+Create `src/Meter.sol` in your project. A constructor accepts the starting `uint256` reading, `reading()` exposes it, and `increase(uint256 delta)` adds a supplied delta. Implement it yourself. Deploy two instances with different starts; change only one and demonstrate independent state through getters/receipts. Retain configuration, source revision, tool versions, constructor inputs and chain/deployment/block evidence. Compare source, creation/runtime artifacts and actual runtime observations.
 
-## Submission
+## C — Design evidence
 
-Keep predictions, commands, observed results, and design answers in `lesson01-answers.md`. Include any source files required in Part B.
+Explain which records reproduce a deployment and distinguish two instances of one source. Include what becomes stale after a local reset and why recompiling does not update an old address.
 
-- [ ] I wrote my prediction before running the lab.
-- [ ] I recorded enough evidence to reproduce the result.
-- [ ] I explained any difference between my prediction and observation.
-- [ ] I checked the exercise requirements against my submission.
+## Submission and prerequisite check
+
+Save source/configuration in your new project and predictions, commands, observations/design in `lesson01-answers.md` beside this specification. §3.1.1–4 teaches artifacts, syntax, project and versions; §3.1.5 demonstrates build/deploy/getter/send; §3.1.6 teaches evidence/instance separation. No library or answer implementation is supplied.
 
 **Status:** Not submitted

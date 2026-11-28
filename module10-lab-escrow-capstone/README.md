@@ -1,36 +1,40 @@
 # Module 10 — Lab Escrow Capstone
 
-**Course:** Ethereum 0–100, Edition 1  
-**Prerequisite:** [Networks and Operations](../module09-networks-and-operations/README.md)
+**Course:** Ethereum 0–100, Edition 1
+
+**Prerequisite:** [Networks and Operations](../module09-networks-and-operations/README.md). Complete Modules 03–09; keep the capstone in a new project and preserve earlier coursework.
 
 ## Purpose
 
-Build and demonstrate a small local ETH escrow. Combine guarded state transitions, pull payments, reproducible deployment, and a replayable Python indexer.
+Integrate a narrow single-chain native-ETH contract, tests, deployment identity, standard-library event indexer and operational handoff. The course specifies behavior and architecture; the learner writes the implementation.
 
 ## Learning objectives
 
-1. Translate a transition table into a small public interface.
-2. Build a Python SQLite projection from the four capstone events.
-3. Demonstrate the system from a clean local chain and empty database.
+1. Translate state/authority/event requirements into independently tested code.
+2. Preserve per-owner obligations and solvency across payout/callback failure.
+3. Reconstruct canonical evidence atomically and reconcile at one block.
+4. Demonstrate clean-room operation, suffix recovery and stale-deployment refusal with honest security limits.
 
 ## Chapters
 
-| Lesson | Textbook | Exercise specification |
+| Lesson | Textbook | Independent exercise |
 |---|---|---|
-| 10.1 | [Escrow contract specification](lesson01-escrow-contract-specification.md) | [Exercise](exercises/lesson01/lesson01.md) |
-| 10.2 | [Indexer and reconciliation](lesson02-indexer-and-reconciliation.md) | [Exercise](exercises/lesson02/lesson02.md) |
-| 10.3 | [Final verification and handoff](lesson03-final-verification-and-handoff.md) | [Exercise](exercises/lesson03/lesson03.md) |
+| 10.1 | [Escrow specification and implementation checkpoints](lesson01-escrow-contract-specification.md) | [Exercise](exercises/lesson01/lesson01.md) |
+| 10.2 | [Indexer and reconciliation checkpoints](lesson02-indexer-and-reconciliation.md) | [Exercise](exercises/lesson02/lesson02.md) |
+| 10.3 | [Verification and handoff checkpoints](lesson03-final-verification-and-handoff.md) | [Exercise](exercises/lesson03/lesson03.md) |
 
-## Workflow
+## Study and evidence workflow
 
-1. Read the textbook chapter.
-2. Predict before you run the example.
-3. Complete the exercise from its written requirements and save your evidence.
-4. Review your answers and repeat any experiment you cannot explain.
-5. Submit the [100-point assessment](assessment.md) after all three lessons.
+Read the conceptual explanation and worked example before predicting and completing the independent task. Keep source observations, expected results and conclusions separate. Each exercise names prerequisites and artifacts; there is no arbitrary time or answer-length cap. Do not copy teaching output as evidence from your run.
 
-## Lab Escrow connection
+Complete the [100-point assessment](assessment.md) after all three exercises. Keep learner code/answers beside their specification in a private project; only course specifications are public. The coverage and actual checks are recorded in the [Modules 08–10 validation report](../docs/coverage-modules08-10.md).
 
-Deliver a tested local contract and a verifiable event projection with a clean-room demo.
+## Lab Escrow checkpoint
+
+Deliver a tested local escrow and a verifiable event projection; do not call it production audited.
+
+**Previous:** [Networks and Operations](../module09-networks-and-operations/README.md)
+
+**After the core:** [Post-foundation roadmap](../docs/post-foundation-roadmap.md)
 
 **Status:** Not started
